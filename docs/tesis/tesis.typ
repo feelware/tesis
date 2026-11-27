@@ -129,13 +129,14 @@ A lo anterior se suman limitaciones de enfoque y representación. El material de
 
 === 1.2.1. Problema general
 
-¿En qué medida el uso de un videojuego en línea basado en generación melódica procedural y análisis de similitud melódica contribuye al desarrollo de habilidades auditivas en estudiantes de música?
+¿En qué medida el uso de un videojuego en línea basado en generación melódica procedural, análisis de similitud melódica y transcripción automática de audio a MIDI, con intercambio encadenado de producciones musicales entre jugadores, contribuye al desarrollo de habilidades auditivas en estudiantes de música?
 
 === 1.2.2. Problemas específicos
 
 #listasin[
   - ¿Cómo influye el diseño de un algoritmo generador de estructuras melódicas simbólicas en su efectividad para la generación automática de ejercicios de dictado y repentización melódica?
-  - ¿Cómo influye el diseño de un algoritmo de análisis de similitud melódica en su efectividad para la evaluación de transcripciones e interpretaciones musicales de los jugadores?
+  - ¿Cómo influye el diseño de un algoritmo de análisis de similitud melódica en su efectividad para la evaluación de transcripciones musicales e interpretaciones vocales de los jugadores?
+  - ¿Cómo influye el diseño de un algoritmo de transcripción automática de audio a MIDI en su efectividad para la conversión de las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales?
   - ¿Qué impacto tienen los componentes de un videojuego en línea que implementa mecánicas de dictado y repentización melódica en el desarrollo de habilidades auditivas en estudiantes de música?
   - ¿Cómo la validación del videojuego implementado mediante un estudio experimental con estudiantes de música demuestra la efectividad pedagógica de dicho videojuego?
 ]
@@ -154,13 +155,14 @@ Las plataformas existentes de educación musical basadas en juegos no suelen est
 
 === 1.4.1. Objetivo general
 
-Desarrollar un videojuego en línea basado en generación melódica procedural y análisis de similitud melódica para el desarrollo de habilidades auditivas en estudiantes de música.
+Desarrollar un videojuego en línea basado en generación melódica procedural, análisis de similitud melódica y transcripción automática de audio a MIDI, con intercambio encadenado de producciones musicales entre jugadores, para el desarrollo de habilidades auditivas en estudiantes de música.
 
 === 1.4.2. Objetivos específicos
 
 #listasin[
   - Diseñar un algoritmo generador de estructuras melódicas simbólicas para la generación automática de ejercicios de dictado y repentización melódica.
-  - Diseñar un algoritmo de análisis de similitud melódica para la evaluación de transcripciones e interpretaciones musicales de los jugadores.
+  - Diseñar un algoritmo de análisis de similitud melódica para la evaluación de transcripciones musicales e interpretaciones vocales de los jugadores.
+  - Diseñar un algoritmo de transcripción automática de audio a MIDI para la conversión de las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales.
   - Desarrollar un videojuego en línea que implementa mecánicas de dictado y repentización melódica para el desarrollo de habilidades auditivas en estudiantes de música.
   - Validar el videojuego implementado mediante un estudio experimental con estudiantes de música para demostrar la efectividad pedagógica de dicho videojuego.
 ]
@@ -459,7 +461,7 @@ Al respecto, uno de los propósitos de este estudio es proponer un enfoque de so
 
 En la segunda etapa se establecen los objetivos que la solución propuesta debe satisfacer. El principal objetivo respecto a la plataforma propuesta es que su uso sea capaz de mejorar el desempeño académico de estudiantes de música en cursos de entrenamiento auditivo. En este sentido, esta plataforma debe proveer ejercicios de dictado y repentización melódica, así como un sistema que permita eva3luar automáticamente el desempeño de los jugadores en dichos ejercicios.
 
-Desde una perspectiva técnica, la plataforma debe ser capaz de generar material melódico, en formato MIDI o algún otro formato simbólico, idóneo para su uso en ejercicios de dictado y repentización musical. También debe ser capaz de analizar la similitud de dos estructuras melódicas en formato simbólico: una de ellas correspondiendo al material recibido por el jugador; y la otra, al material producido por el jugador en respuesta. Esto con el fin de evaluar la precisión del jugador en ambos tipos de ejercicios: a mayor similitud, más fiel es su transcripción (en el caso de dictado) o interpretación (en el caso de repentización) al material recibido. Finalmente, la plataforma debe ser capaz de convertir interpretaciones musicales en formato de audio a formato simbólico para permitir el análisis de similitud descrito. Estas capacidades se implementarán mediante la integración de modelos existentes o pre-entrenados, en lugar del entrenamiento de nuevos modelos desde cero.
+Desde una perspectiva técnica, la plataforma debe ser capaz de generar material melódico, en formato MIDI o algún otro formato simbólico, idóneo para su uso en ejercicios de dictado y repentización musical. También debe ser capaz de analizar la similitud de dos estructuras melódicas en formato simbólico: una de ellas correspondiendo al material recibido por el jugador; y la otra, al material producido por el jugador en respuesta. Esto con el fin de evaluar la precisión del jugador en ambos tipos de ejercicios: a mayor similitud, más fiel es su transcripción (en el caso de dictado) o interpretación (en el caso de repentización) al material recibido. Finalmente, la plataforma debe ser capaz de convertir interpretaciones vocales en formato de audio a formato simbólico para permitir el análisis de similitud descrito. Estas capacidades se implementarán mediante la integración de modelos existentes o pre-entrenados, en lugar del entrenamiento de nuevos modelos desde cero.
 
 Desde una perspectiva pedagógica, la plataforma debe ser capaz de generar engagement en los jugadores y proveerles retroalimentación inmediata y acumulativa sobre su desempeño. Así, el resultado esperado de esta etapa es una serie de requisitos funcionales y no funcionales que definen a detalle las características de la solución propuesta y, por tanto, guiarán su diseño y desarrollo subsecuente.
 
@@ -582,8 +584,9 @@ El prototipo implementa el flujo completo del juego: acceso y cuentas, salas mul
   rows: (
     ([OE1], [4.3 y 4.4], [Modelo de dominio musical y generador procedural de melodías.]),
     ([OE2], [4.5], [Evaluador de similitud melódica.]),
-    ([OE3], [4.2 y 4.6 a 4.9], [Arquitectura, transcripción, mecánicas de juego, persistencia e interfaz.]),
-    ([OE4], [Capítulos III y V], [Diseño experimental y validación pedagógica.]),
+    ([OE3], [4.6], [Transcripción automática de audio a MIDI.]),
+    ([OE4], [4.2 y 4.7 a 4.9], [Arquitectura, mecánicas de juego, persistencia e interfaz.]),
+    ([OE5], [Capítulos III y V], [Diseño experimental y validación pedagógica.]),
   ),
 )]
 
@@ -1029,7 +1032,7 @@ Además de las puntuaciones, el resultado de la evaluación incluye un informe d
 
 === 4.6.1. Selección del método
 
-La evaluación de la repentización requiere transformar la interpretación vocal monofónica en una secuencia de notas. La revisión del estado del arte (sección 2.4.5, cluster de transcripción) describe un tradeoff estructural entre precisión y coste computacional: los modelos de aprendizaje automático de canto logran la mayor precisión nota a nota (F1 de onset+pitch del 86–93 %), pero su inferencia en el navegador es lenta —como ocurría con Spotify Basic Pitch mediante TensorFlow.js, origen de la queja de latencia del prototipo— o exige servidor; en cambio, los métodos de procesamiento digital de señales (DSP) son muy rápidos y privados, aunque tradicionalmente más débiles en la segmentación de notas. Para el caso concreto del canto monofónico, la balanza se inclina del lado DSP por tres razones empíricas del corpus: la altura monofónica es un problema resuelto para los métodos DSP (errores de pitch del 0–2,9 % con análisis espectral por ventana); los propios modelos de canto de mayor rendimiento delegan la estimación de altura a trackers DSP (pYIN), de modo que la precisión atribuida a las redes se apoya en un estimador de F0 clásico; y las restricciones de ejecución en el navegador —sin servidor, sin exponer el audio del jugador y con baja latencia— descartan los modelos polifónicos pesados y aminoran la ventaja de los modelos ligeros de piano, no entrenados para voz.
+La evaluación de la repentización requiere transformar la interpretación vocal monofónica en una secuencia de notas musicales. La revisión del estado del arte (sección 2.4.5, cluster de transcripción) describe un tradeoff estructural entre precisión y coste computacional: los modelos de aprendizaje automático de canto logran la mayor precisión nota a nota (F1 de onset+pitch del 86–93 %), pero su inferencia en el navegador es lenta —como ocurría con Spotify Basic Pitch mediante TensorFlow.js, origen de la queja de latencia del prototipo— o exige servidor; en cambio, los métodos de procesamiento digital de señales (DSP) son muy rápidos y privados, aunque tradicionalmente más débiles en la segmentación de notas. Para el caso concreto del canto monofónico, la balanza se inclina del lado DSP por tres razones empíricas del corpus: la altura monofónica es un problema resuelto para los métodos DSP (errores de pitch del 0–2,9 % con análisis espectral por ventana); los propios modelos de canto de mayor rendimiento delegan la estimación de altura a trackers DSP (pYIN), de modo que la precisión atribuida a las redes se apoya en un estimador de F0 clásico; y las restricciones de ejecución en el navegador —sin servidor, sin exponer el audio del jugador y con baja latencia— descartan los modelos polifónicos pesados y aminoran la ventaja de los modelos ligeros de piano, no entrenados para voz.
 
 Por ello se seleccionó un tracker DSP monofónico propio: estimación de altura con el algoritmo YIN, detección de ataques por flujo espectral y segmentación de notas por altura estable y ataques. La decisión es una compensación deliberada entre precisión y coste computacional: se renuncia a parte de la precisión de los onsets —el cuello de botella declarado del canto, incluso para las redes neuronales— a cambio de una ejecución nativa en el navegador, sin modelo preentrenado, sin TensorFlow.js y con una latencia mínima. El resultado es código TypeScript puro, auditable y determinista, coherente con el enfoque de la tesis y con la decisión de no entrenar modelos propios.
 
@@ -1099,7 +1102,7 @@ El flujo distingue entre errores de captura, de decodificación, de transcripci�
 
 === 4.6.6. Validación técnica
 
-El tracker se verificó con pruebas unitarias sobre audio sintético: secuencias de notas distintas (altura y ataque correctos), notas repetidas separadas por ataques, robustez ante vibrato moderado y respeto del rango 75–1500 Hz, además de una prueba de latencia (unos 2 s de audio transcritos en menos de 0,2 s). El banco de 25 casos sintéticos con vibrato, ruido y transitorios de respiración se reporta en la sección 4.10.3. La validación con voz cantada real se especifica en la sección 4.10.5.
+El tracker se verificó con pruebas unitarias sobre audio sintético: secuencias de notas musicales distintas (altura y ataque correctos), notas repetidas separadas por ataques, robustez ante vibrato moderado y respeto del rango 75–1500 Hz, además de una prueba de latencia (unos 2 s de audio transcritos en menos de 0,2 s). El banco de 25 casos sintéticos con vibrato, ruido y transitorios de respiración se reporta en la sección 4.10.3. La validación con voz cantada real se especifica en la sección 4.10.5.
 
 == 4.7. Mecánicas de juego y flujo de partida
 
@@ -1498,7 +1501,7 @@ La compilación de producción se ejecutó sin errores. En el navegador se verif
 // PLACEHOLDER: protocolo de validación pendiente de ejecución. Reescribir con
 // las grabaciones, métricas y resultados reales.
 
-El protocolo de validación con voz cantada real comprende un conjunto de grabaciones de melodías conocidas, interpretadas por participantes de distintas tesituras y niveles de experiencia. El conjunto incluye grabaciones con y sin ruido moderado, diferentes micrófonos y distintos navegadores. Para cada grabación se compara la transcripción automática con la referencia y se calculan la precisión de altura y la precisión de ataques. Esta validación técnica no sustituye la evaluación pedagógica del capítulo V.
+El protocolo de validación con voz cantada real comprende un conjunto de grabaciones de melodías conocidas, interpretadas por participantes de distintas tesituras y niveles de experiencia. El conjunto incluye grabaciones con y sin ruido moderado, diferentes micrófonos y distintos navegadores. Para cada grabación se compara la transcripción automática con la referencia y se calculan la precisión de altura y la precisión de ataques. Esta validación técnica no sustituye la evaluación pedagógica del capítulo V. El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores: la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro.
 
 === 4.10.6. Pruebas de la versión multijugador
 
