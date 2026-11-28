@@ -2,7 +2,7 @@
 
 **Proyecto:** Tesis – videojuego web multijugador para entrenamiento auditivo  
 **Fecha de consolidación:** 3 de noviembre de 2026  
-**Última actualización:** 27 de noviembre de 2026
+**Última actualización:** 28 de noviembre de 2026
 **Idioma principal de trabajo:** español
 **Estado del desarrollo:** existe un prototipo del videojuego en la rama `prototipo` (Next.js + Payload + PostgreSQL, con generador, analizador y transcripción integrados y verificados). Desde el 25-11-2026 el prototipo es **multijugador**: cuentas de usuario, salas por código y rondas encadenadas (la salida de cada jugador es la entrada de otro en la ronda siguiente), verificado con una partida simulada de dos usuarios (ver sección 15.3). El documento de tesis está migrado a Typst (`docs/tesis/tesis.typ`) con problema y objetivos actualizados. El capítulo IV fue reescrito el 19-11-2026 para reflejar el prototipo y para separar explícitamente lo implementado de lo especificado como diseño (ver sección 21). En la rama `prototipo`, las secciones de diseño de la versión completa se renderizan; en `prototipo-no-placeholders` se comentaron temporalmente. La revisión del estado del arte se encuentra en marcha conforme a PRISMA 2020 (ver sección 6.5): búsqueda ejecutada en cuatro fuentes, cadenas restringidas, etapa 3 de screening completada y **etapa 4 (texto completo) completada** (76 incluidos de los 448; ver sección 6.5).
 
@@ -1443,6 +1443,15 @@ _Código:_ `rules.ts` (`buildNextRoundSubmissions` con `receivedByPlayerIndex` y
 _Verificación:_ 111 pruebas unitarias (+4: paso de largo y `nextHostUserId`), lint/tsc/build limpios, y prueba de humo de la API con **25 comprobaciones** (3 escenarios: retirada en ronda con paso de largo y avance solo por activos; cierre manual con permisos y cierre anticipado con <2 activos; transferencia de anfitrión, listas que ocultan retirados y reingreso). Prueba de humo puntual en el scratchpad (`smoke-475.mjs`, no commiteada).
 
 _Tesis:_ 4.7.5 reescrito sin PLACEHOLDER (tres reglas: reconexión, retirada/ausencias y cierre manual, con la desviación de Gartic justificada); referencias cruzadas en 4.1.3, 4.10.6 y 4.10.7; Tablas 16 y 17 al día (111 unitarias; humo con 35 + 25 comprobaciones). Compila (105 páginas). **PLACEHOLDER restantes del capítulo IV: solo 4.10.5** (validación con voz cantada real, pendiente del input del tesista).
+
+**Inicio del estudiante en pestañas, gráfico temporal y tabla ordenable (28-11-2026):** reorganización de la vista de inicio del estudiante y de su panel de progreso.
+
+- **Tres pestañas:** las secciones del inicio pasan a pestañas "Inicio" (lobby de crear/unirse a sala), "Progreso" y "Partidas" (historial), con el patrón de pill-buttons ya usado en el salón y la espectación y con el estado en el parámetro `tab` de la URL. Las invitaciones pendientes y las secciones de docente (partidas en desarrollo, salones) se mantienen por encima de las pestañas, sin cambios. El `tab` se limpia al navegar al salón o a espectar para no colisionar con el `tab` que usa `ClassroomView`.
+- **Gráfico de progreso a ancho completo** (`ProgressChart.tsx`, SVG propio sin librerías, 340 px de alto): sustituye al sparkline pequeño en el tab "Progreso" (el sparkline se conserva en la columna "Tendencia" del salón). El eje X es temporal y proporcional a las fechas reales de las partidas —primera y última en los extremos; el espaciado refleja el tiempo transcurrido entre partidas, no índices equidistantes—, con las series de alturas, ritmo y global, eje Y de dominio fijo [0,1] y etiquetas de fecha en cada partida omitidas cuando se solapan. Al pasar el mouse se resalta la partida más cercana en el tiempo (guía vertical, puntos agrandados) y aparece un tooltip con la información esencial (fecha, código, rondas, posición y las tres puntuaciones); el clic abre la galería de esa partida, igual que en la tabla.
+- **Tabla de partidas ordenable:** los encabezados ordenan de mayor a menor y viceversa por fecha, código, rondas, posición, alturas, ritmo y global (patrón `sortButton` de `ClassroomView`), con clave y dirección en los parámetros `sort`/`dir` de la URL (validados contra los valores permitidos). Por defecto, fecha descendente (partidas más recientes primero, el orden anterior).
+- _Código:_ `Home.tsx` (tabs y tabla ordenable), `ProgressChart.tsx` (nuevo) y `App.tsx` (`sort`/`dir` en `APP_PARAMS`; limpieza de `tab` al navegar). Commits `e333da7`, `a501c82` y `e0b84d5`.
+- _Tesis:_ 4.9.7 actualizado (las tres pestañas, el gráfico temporal con tooltip y la tabla ordenable) y ajustada la frase de "representación concreta" (sparklines del salón + gráfico temporal del inicio). **Pendiente:** la captura de la Figura 16 (`09-inicio-estudiante.png`) muestra la interfaz anterior y debe rehacerse con la nueva vista.
+- _Verificación:_ `tsc --noEmit`, `eslint` y `npm test` (111 pruebas) limpios. Falta la revisión visual del tesista.
 
 ---
 
