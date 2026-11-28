@@ -30,6 +30,8 @@ const toAuthUser = (raw: RawUser): AuthUser => ({
 const APP_PARAMS = [
   "classroom",
   "tab",
+  "sort",
+  "dir",
   "student",
   "metric",
   "order",
