@@ -586,7 +586,7 @@ El prototipo implementa el flujo completo del juego: acceso y cuentas, salas mul
     ([OE2], [4.5], [Evaluador de similitud melódica.]),
     ([OE3], [4.6], [Transcripción automática de audio a MIDI.]),
     ([OE4], [4.2 y 4.7 a 4.9], [Arquitectura, mecánicas de juego, persistencia e interfaz.]),
-    ([OE5], [Capítulos III y V], [Diseño experimental y validación pedagógica.]),
+    ([OE5], [Capítulo III], [Diseño experimental y validación pedagógica.]),
   ),
 )]
 
@@ -1501,7 +1501,7 @@ La compilación de producción se ejecutó sin errores. En el navegador se verif
 // PLACEHOLDER: protocolo de validación pendiente de ejecución. Reescribir con
 // las grabaciones, métricas y resultados reales.
 
-El protocolo de validación con voz cantada real comprende un conjunto de grabaciones de melodías conocidas, interpretadas por participantes de distintas tesituras y niveles de experiencia. El conjunto incluye grabaciones con y sin ruido moderado, diferentes micrófonos y distintos navegadores. Para cada grabación se compara la transcripción automática con la referencia y se calculan la precisión de altura y la precisión de ataques. Esta validación técnica no sustituye la evaluación pedagógica del capítulo V. El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores: la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro.
+El protocolo de validación con voz cantada real comprende un conjunto de grabaciones de melodías conocidas, interpretadas por participantes de distintas tesituras y niveles de experiencia. El conjunto incluye grabaciones con y sin ruido moderado, diferentes micrófonos y distintos navegadores. Para cada grabación se compara la transcripción automática con la referencia y se calculan la precisión de altura y la precisión de ataques. Esta validación técnica no sustituye la evaluación pedagógica prevista por el diseño experimental del capítulo III. El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores: la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro.
 
 === 4.10.6. Pruebas de la versión multijugador
 
@@ -1511,16 +1511,22 @@ El recorrido en navegador verificó la creación y unión a salas desde dos sesi
 
 === 4.10.7. Limitaciones y amenazas a la validez
 
-La validación de la transcripción se realizó con audio sintético; la voz cantada introduce vibrato, portamentos, consonantes y respiración que pueden alterar la detección. La evaluación de usabilidad se limitó a recorridos manuales en un navegador de escritorio; no se realizó un estudio con usuarios. La evaluación pedagógica corresponde al capítulo V y no se deduce de las pruebas técnicas. El prototipo implementa el flujo completo —multijugador, galería, historial y vistas docentes—, con reglas de recuperación y abandono definidas y verificadas (sección 4.7.5); el control de acceso a nivel de las colecciones de juego sigue abierto (sección 4.8.5) y el cronómetro por ronda queda descartado para el prototipo a favor del cierre manual del anfitrión. La política de datos de las grabaciones se delimita al estudio experimental (sección 4.8.4): la gobernanza de datos propia de un producto comercial queda fuera del alcance del artefacto, y las grabaciones se eliminarán tras el análisis. El piano roll simplifica la lectura respecto del pentagrama y puede reducir la validez ecológica de la repentización. El registro de la dificultad alta y la validez del puntaje compuesto global son limitaciones reconocidas del diseño actual; las reglas del feedback formativo usan umbrales propios que requieren validación con docentes.
+La validación de la transcripción se realizó con audio sintético; la voz cantada introduce vibrato, portamentos, consonantes y respiración que pueden alterar la detección. La evaluación de usabilidad se limitó a recorridos manuales en un navegador de escritorio; no se realizó un estudio con usuarios. La evaluación pedagógica no se deduce de las pruebas técnicas y se aborda con el diseño experimental del capítulo III. El prototipo implementa el flujo completo —multijugador, galería, historial y vistas docentes—, con reglas de recuperación y abandono definidas y verificadas (sección 4.7.5); el control de acceso a nivel de las colecciones de juego sigue abierto (sección 4.8.5) y el cronómetro por ronda queda descartado para el prototipo a favor del cierre manual del anfitrión. La política de datos de las grabaciones se delimita al estudio experimental (sección 4.8.4): la gobernanza de datos propia de un producto comercial queda fuera del alcance del artefacto, y las grabaciones se eliminarán tras el análisis. El piano roll simplifica la lectura respecto del pentagrama y puede reducir la validez ecológica de la repentización. El registro de la dificultad alta y la validez del puntaje compuesto global son limitaciones reconocidas del diseño actual; las reglas del feedback formativo usan umbrales propios que requieren validación con docentes.
 
 == 4.11. Síntesis del capítulo
 
-El prototipo integra un generador procedural determinista, un evaluador de similitud con emparejamiento bipartito y localización de errores, una transcripción de audio en el navegador, la mecánica multijugador de intercambio encadenado de producciones, la galería final con retroalimentación formativa, el historial del estudiante con tendencias temporales y un módulo docente con salones de clase, métricas por estudiante y espectación de partidas, todo sobre Payload y PostgreSQL. Las pruebas unitarias, las pruebas de humo de la API y el banco sintético de transcripción evidencian el funcionamiento de los componentes implementados; la efectividad pedagógica se evalúa en el capítulo V.
+El prototipo integra un generador procedural determinista, un evaluador de similitud con emparejamiento bipartito y localización de errores, una transcripción de audio en el navegador, la mecánica multijugador de intercambio encadenado de producciones, la galería final con retroalimentación formativa, el historial del estudiante con tendencias temporales y un módulo docente con salones de clase, métricas por estudiante y espectación de partidas, todo sobre Payload y PostgreSQL. Las pruebas unitarias, las pruebas de humo de la API y el banco sintético de transcripción evidencian el funcionamiento de los componentes implementados; la efectividad pedagógica no se infiere de estas pruebas.
 
 // ============ Capítulo V ============
-// Resultados y discusión del primer objetivo específico: generador procedural.
-// Datos: 200 semillas por dificultad, generador 0.1.0, tempo 90, compás 4/4.
-// Fuente de los datos: evaluación ejecutada sobre src/lib/music/generator.ts.
+// Resultados y discusión organizados por los objetivos específicos que
+// orientaron la construcción del artefacto: generador procedural (5.1.1),
+// evaluador de similitud (5.1.2), transcripción automática (5.1.3) y
+// videojuego multijugador (5.1.4).
+// Datos: generador 0.1.0 (200 semillas por dificultad, tempo 90, compás 4/4;
+// src/lib/music/generator-eval.test.ts); evaluador (21 pruebas unitarias;
+// src/lib/music/analyzer.test.ts); transcripción (banco sintético de 25 casos;
+// npm run tune:transcription) y videojuego (111 pruebas unitarias, humos de 35
+// y 25 comprobaciones, build y navegador). Ver docs/context.md, sección 22.
 
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "@preview/cetz-plot:0.1.4": chart
@@ -1529,13 +1535,15 @@ El prototipo integra un generador procedural determinista, un evaluador de simil
 
 = Capítulo V: Resultados y discusión
 
-El presente capítulo reporta los resultados de la evaluación del generador procedural de melodías, correspondiente al primer objetivo específico. La evaluación se organizó en dos partes: una verificación estructural sobre un conjunto de 200 melodías por nivel de dificultad y un análisis de la variedad melódica y rítmica de las secuencias producidas. Los resultados se presentan en la sección 5.1 y se discuten en la sección 5.2.
+El presente capítulo reporta los resultados de la evaluación técnica del artefacto construido y los discute en relación con los objetivos específicos que orientaron su construcción: el generador procedural de melodías, el evaluador de similitud melódica, la transcripción automática de audio a MIDI y el videojuego en línea multijugador con intercambio encadenado de producciones musicales. La sección 5.1 presenta los resultados por componente y la sección 5.2 los discute, delimita las limitaciones de la evidencia y responde a cada objetivo. En términos del Design Science Research Methodology (DSRM), la evaluación compara los objetivos definidos para la solución con los resultados observados durante la demostración y las pruebas del artefacto (Peffers et al., 2008).
 
 == 5.1. Resultados
 
-=== 5.1.1. Configuración de la evaluación
+=== 5.1.1. Generador procedural de melodías
 
-La evaluación se ejecutó sobre el generador en su versión 0.1.0, con 200 semillas por nivel de dificultad, lo que produjo un total de 600 melodías. Se fijaron un tempo de 90 BPM y un compás de 4/4 para aislar el efecto de la dificultad. Las semillas siguieron el patrón `resultado-{dificultad}-###` y se procesaron con la misma ruta de código que utiliza la aplicación. Para cada melodía se registraron el éxito de generación, el tiempo de cómputo, la distribución de intervalos, el ambitus, las duraciones, la tonalidad, la escala, la modulación y la unicidad de la secuencia. La Tabla 19 resume la configuración.
+El primer objetivo específico propuso diseñar un algoritmo generador de estructuras melódicas simbólicas para la generación automática de ejercicios de dictado y repentización melódica. La evaluación del algoritmo implementado se organizó en dos partes: una verificación estructural sobre un conjunto de 200 melodías por nivel de dificultad y un análisis de la variedad melódica y rítmica de las secuencias producidas.
+
+*Configuración de la evaluación.* La evaluación se ejecutó sobre el generador en su versión 0.1.0, con 200 semillas por nivel de dificultad, lo que produjo un total de 600 melodías. Se fijaron un tempo de 90 BPM y un compás de 4/4 para aislar el efecto de la dificultad. Las semillas siguieron el patrón `resultado-{dificultad}-###` y se procesaron con la misma ruta de código que utiliza la aplicación. Para cada melodía se registraron el éxito de generación, el tiempo de cómputo, la distribución de intervalos, el ambitus, las duraciones, la tonalidad, la escala, la modulación y la unicidad de la secuencia. La Tabla 19 resume la configuración.
 
 #block(breakable: false)[
 #leyenda([Tabla], 19, [Configuración de la evaluación del generador])
@@ -1554,9 +1562,7 @@ La evaluación se ejecutó sobre el generador en su versión 0.1.0, con 200 semi
   ),
 )]
 
-=== 5.1.2. Cumplimiento de restricciones y reproducibilidad
-
-Las 600 melodías se generaron sin fallos. En los tres niveles, el 100 % de las melodías cumplió la pertenencia a la escala activa y la regla de no repetición triple. La figura rítmica requerida se cumplió en el 100 % de las melodías de dificultad media y alta; en dificultad baja no se exige. El tiempo medio de generación fue de 0.14 ms en baja, 0.30 ms en media y 0.51 ms en alta; el percentil 95 no superó 0.59 ms. La Tabla 20 resume estos resultados.
+*Cumplimiento de restricciones y reproducibilidad.* Las 600 melodías se generaron sin fallos. En los tres niveles, el 100 % de las melodías cumplió la pertenencia a la escala activa y la regla de no repetición triple. La figura rítmica requerida se cumplió en el 100 % de las melodías de dificultad media y alta; en dificultad baja no se exige. El tiempo medio de generación fue de 0.14 ms en baja, 0.30 ms en media y 0.51 ms en alta; el percentil 95 no superó 0.59 ms. La Tabla 20 resume estos resultados.
 
 #block(breakable: false)[
 #leyenda([Tabla], 20, [Cumplimiento de restricciones y tiempo de generación])
@@ -1584,9 +1590,7 @@ Las 600 melodías se generaron sin fallos. En los tres niveles, el 100 % de las 
 
 La reproducibilidad se verificó con la misma tupla de parámetros: dos ejecuciones producen la misma melodía. La sensibilidad a la semilla se verificó con semillas distintas, que producen secuencias distintas. La combinación de ambas propiedades es la base de la auditabilidad del generador: una melodía puede reconstruirse a partir de su semilla, su dificultad, su tempo y su compás.
 
-=== 5.1.3. Perfil de intervalos y ambitus
-
-La Tabla 21 y la Figura 20 muestran la distribución de intervalos. Predominan los intervalos de 1 a 2 semitonos, es decir, el movimiento por grado conjunto que impone el generador. Los intervalos de 0 semitonos, es decir, las notas repetidas, se reducen de forma notable a medida que crece la dificultad —19.6 % en baja, 9.5 % en media y 0 % en alta— como consecuencia de la penalización de repetición. Los saltos de 3 a 7 semitonos aparecen solo en media (21.6 %) y alta (26.3 %); en baja no hay saltos, como exige el límite de intervalo máximo de 2 semitonos.
+*Perfil de intervalos y ambitus.* La Tabla 21 y la Figura 20 muestran la distribución de intervalos. Predominan los intervalos de 1 a 2 semitonos, es decir, el movimiento por grado conjunto que impone el generador. Los intervalos de 0 semitonos, es decir, las notas repetidas, se reducen de forma notable a medida que crece la dificultad —19.6 % en baja, 9.5 % en media y 0 % en alta— como consecuencia de la penalización de repetición. Los saltos de 3 a 7 semitonos aparecen solo en media (21.6 %) y alta (26.3 %); en baja no hay saltos, como exige el límite de intervalo máximo de 2 semitonos.
 
 #block(breakable: false)[
 #leyenda([Tabla], 21, [Distribución de intervalos por nivel de dificultad])
@@ -1661,9 +1665,7 @@ El ambitus medio fue de 4.0, 8.72 y 13.23 semitonos, por debajo del máximo perm
 
 Las tonalidades y los modos se distribuyeron de forma equilibrada: las siete tonalidades aparecieron entre 20 y 40 veces por nivel, y la proporción entre mayor y menor se mantuvo cerca de 50/50. Esto indica que la selección de tonalidad no está sesgada por el generador.
 
-=== 5.1.4. Variedad melódica y rítmica
-
-La Tabla 23 y la Figura 21 muestran la variedad melódica. El número medio de alturas distintas por melodía fue de 3.5 en baja (de 8 notas), 5.9 en media (de 15) y 8.9 en alta (de 24). La repetición de notas disminuye con la dificultad: el 87 % de las melodías de baja, el 82.5 % de las de media y ninguna de las de alta contienen al menos un par de notas repetidas; la longitud máxima de una racha de notas iguales fue 2 en baja y media y 1 en alta. Los cambios de dirección del contorno fueron 2.1, 6.5 y 13.1 en promedio, muy por encima de los valores anteriores, lo que indica un contorno más variado. La variedad rítmica, medida como número de duraciones distintas por melodía, fue de 1.9, 2.9 y 4.9. Las secuencias únicas fueron 97 %, 100 % y 100 %.
+*Variedad melódica y rítmica.* La Tabla 23 y la Figura 21 muestran la variedad melódica. El número medio de alturas distintas por melodía fue de 3.5 en baja (de 8 notas), 5.9 en media (de 15) y 8.9 en alta (de 24). La repetición de notas disminuye con la dificultad: el 87 % de las melodías de baja, el 82.5 % de las de media y ninguna de las de alta contienen al menos un par de notas repetidas; la longitud máxima de una racha de notas iguales fue 2 en baja y media y 1 en alta. Los cambios de dirección del contorno fueron 2.1, 6.5 y 13.1 en promedio, frente a 1.8, 4.4 y 7.4 en la versión anterior del generador, lo que indica un contorno más variado. La variedad rítmica, medida como número de duraciones distintas por melodía, fue de 1.9, 2.9 y 4.9. Las secuencias únicas fueron 97 %, 100 % y 100 %.
 
 #block(breakable: false)[
 #leyenda([Tabla], 23, [Variedad melódica y rítmica por nivel de dificultad])
@@ -1674,7 +1676,7 @@ La Tabla 23 y la Figura 21 muestran la variedad melódica. El número medio de a
   header: (
     [*Dificultad*],
     [*Alturas / notas*],
-    [*Repetidos (%)*],
+    [*Intervalos de 0 st (%)*],
     [*Saltos ≥3 st*],
     [*Cambios de dir.*],
     [*Dur. distintas*],
@@ -1761,51 +1763,210 @@ La Figura 21 presenta una melodía de muestra por nivel, con la modulación marc
 ]
 ]
 
+En síntesis, el generador cumple las restricciones estructurales en el 100 % de los casos, es reproducible y computacionalmente barato. La contrapartida es una variedad melódica contenida: predominan los intervalos de 0 a 2 semitonos y el ambitus utilizado es menor que el permitido, si bien la reforma derivada del estado del arte redujo la repetición de notas y diversificó el contorno respecto de la versión anterior. Esta brecha entre cumplimiento y variedad se retoma en la discusión.
+
+=== 5.1.2. Evaluador de similitud melódica
+
+El segundo objetivo específico propuso diseñar un algoritmo de análisis de similitud melódica para la evaluación de transcripciones musicales e interpretaciones vocales de los jugadores. El evaluador implementado compara la melodía de referencia con la respuesta del jugador mediante un emparejamiento bipartito máximo, calculado de forma independiente para las alturas y para los ataques, y devuelve precisión, exhaustividad y medida $F_1$ por dimensión, además del informe de errores (sección 4.5.6). La verificación se realizó con 21 pruebas unitarias sobre casos controlados, reproducibles con la suite del repositorio.
+
+*Casos controlados.* La Tabla 24 resume las puntuaciones observadas. Las secuencias idénticas puntúan 1.00 en ambas dimensiones. Una nota omitida de cuatro penaliza solo la exhaustividad ($F_1 = 0.86$) y una nota adicional de cuatro, solo la precisión ($P = 0.75$), como exige la medida $F_1$. Una altura incorrecta degrada solo la dimensión de alturas ($F_1 = 0.67$ frente a $F_1 = 1.00$ en ritmo), y un ataque desplazado más allá de la tolerancia degrada solo la de ritmo ($F_1 = 0.50$ frente a $F_1 = 1.00$ en alturas): las dos dimensiones son independientes, como se diseñó. Los ataques desplazados dentro de la tolerancia no penalizan. Las notas duplicadas se emparejan como máximo una vez, el resultado no depende del orden de las notas, los empates se resuelven uno a uno y la respuesta vacía o sin ninguna coincidencia devuelve 0 sin valores indefinidos; dos secuencias vacías se consideran idénticas.
+
+#block(breakable: false)[
+#leyenda([Tabla], 24, [Comportamiento verificado del evaluador de similitud en casos controlados])
+#set text(size: 10.5pt)
+#apatable(
+  columns: (5.2cm, 4.9cm, 4.9cm),
+  inset: (x: 4pt, y: 5pt),
+  header: ([*Caso controlado*], [*Dimensión de alturas*], [*Dimensión de ritmo*]),
+  rows: (
+    ([Secuencias idénticas], [$F_1 = 1.00$], [$F_1 = 1.00$]),
+    ([Nota omitida (1 de 4)], [$P = 1.00$; $R = 0.75$; $F_1 = 0.86$], [$F_1 = 0.86$]),
+    ([Nota adicional (1 de 4)], [$P = 0.75$; $R = 1.00$], [$P = 0.75$; $R = 1.00$]),
+    ([Altura incorrecta (1 de 3)], [$F_1 = 0.67$], [$F_1 = 1.00$]),
+    ([Ataque dentro de la tolerancia], [Sin cambios], [$F_1 = 1.00$]),
+    ([Ataque fuera de la tolerancia (1 de 2)], [$F_1 = 1.00$], [$P = 0.50$; $R = 0.50$]),
+    ([Notas duplicadas], [$P = 0.50$; $R = 1.00$], [Un solo emparejamiento]),
+    ([Orden de las notas alterado], [$F_1 = 1.00$], [$F_1 = 1.00$]),
+    ([Una nota satisface varias (empate)], [$P = 1.00$; $R = 0.50$], [$P = 1.00$; $R = 0.50$]),
+    ([Respuesta vacía], [0 (sin NaN)], [0 (sin NaN)]),
+    ([Ambas secuencias vacías], [$F_1 = 1.00$], [$F_1 = 1.00$]),
+    ([Canto una octava arriba o abajo], [$F_1 = 1.00$ (dificultad baja)], [Sin efecto]),
+    ([Error de altura no octavado], [$F_1 = 0.00$], [Sin efecto]),
+  ),
+)]
+
+*Equivalencia de octava.* Con la equivalencia activa —repentización de dificultad baja—, la melodía cantada una octava arriba o abajo del registro escrito puntúa 1.00 en alturas, mientras que los errores de altura que no son de octava siguen castigándose ($F_1 = 0.00$ en el caso controlado) y la dimensión rítmica no se altera. La equivalencia está desactivada por defecto y solo se deriva para ese tipo de ejercicio (Tabla 12).
+
+*Localización de errores y tolerancias.* Además de las puntuaciones, el resultado incluye el informe de errores: por dimensión, las notas omitidas y adicionales con su posición y la desviación media y máxima de los pares emparejados, en semitonios y en milisegundos. Su comportamiento se verificó con 5 pruebas unitarias propias. Las tolerancias son configurables por perfil: el mismo caso controlado puntúa 0 con una tolerancia estricta y 1 con una tolerancia amplia, y las tolerancias de transcripción (±0.5 semitonos y 150 ms) se conservan en las tres dificultades.
+
+=== 5.1.3. Transcripción automática de audio a MIDI
+
+El tercer objetivo específico propuso diseñar un algoritmo de transcripción automática de audio a MIDI para la conversión de las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales. El prototipo implementa un tracker DSP monofónico —estimación de altura con el algoritmo YIN, detección de ataques por flujo espectral y segmentación de notas por altura estable— que se ejecuta en un Web Worker sin modelo preentrenado (sección 4.6). La verificación combinó un banco sintético de 25 casos con vibrato, ruido y transitorios de respiración (`npm run tune:transcription`) y 9 pruebas unitarias.
+
+*Banco sintético.* El hallazgo principal fue que el ruido blanco no produce notas falsas, pero el ruido tonal por debajo del registro cantado sí: el zumbido de red, la ventilación o los golpes de escritorio generan notas espurias. La Tabla 25 resume el efecto de las medidas de control. Acotar el rango de inferencia a 75–1500 Hz fue la medida decisiva: la precisión pasó de 0.30 a 0.98 sin perder notas reales. El filtrado por amplitud no aportó ninguna mejora, porque las notas espurias no presentan una amplitud menor que las notas reales.
+
+#block(breakable: false)[
+#leyenda([Tabla], 25, [Efecto de las medidas de control sobre el banco sintético de transcripción (25 casos)])
+#apatable(
+  columns: (4.2cm, 2.6cm, 8.2cm),
+  header: ([*Condición*], [*Precisión*], [*Observación*]),
+  rows: (
+    ([Sin filtro de frecuencia], [0.30], [El ruido tonal por debajo del registro cantado genera notas espurias.]),
+    ([Con rango 75–1500 Hz], [0.98], [Sin pérdida de notas reales.]),
+    ([Filtrado por amplitud], [Sin mejora], [Las notas espurias no son más débiles que las reales.]),
+  ),
+)]
+
+*Casos funcionales.* Las pruebas unitarias verifican que el tracker transcribe secuencias de notas distintas con altura y ataque correctos, detecta notas repetidas separadas por ataques, mantiene la altura con vibrato moderado y respeta el rango de frecuencia configurado. La normalización —redondeo de la altura al semitono más cercano, orden por ataque y fusión de segmentos contiguos de la misma altura— se verifica además con 4 pruebas sobre los parámetros de inferencia.
+
+*Coste computacional.* El tracker procesa unos 2 s de audio en menos de 0.2 s en el navegador, sin cargar modelo alguno ni depender de TensorFlow.js, y el audio del jugador no sale del navegador. La integración se verificó en una partida completa: la transcripción puede ejecutarse dos veces en una misma partida sin bloquear la interfaz (sección 4.10.4), y el cliente mantiene un watchdog que cancela la solicitud si el proceso se estanca.
+
+=== 5.1.4. Videojuego en línea multijugador
+
+El cuarto objetivo específico propuso desarrollar un videojuego en línea que implemente mecánicas de dictado y repentización melódica. El prototipo integra los componentes anteriores en una aplicación web multijugador con cuentas de usuario, salas por código, rondas alternadas de dictado y repentización, intercambio encadenado de producciones musicales entre jugadores, evaluación en el servidor, galería final, historial del estudiante y módulo docente (secciones 4.7 a 4.9). La verificación se organizó en pruebas unitarias, pruebas de humo de la API, compilación de producción y recorrido en navegador, y se resume en la Tabla 26.
+
+*Mecánica de intercambio encadenado.* La prueba de humo de la API ejecutó una partida completa con dos jugadores y verificó las invariantes de la mecánica central: la ronda 1 reparte una melodía generada distinta por jugador; en la ronda 2 cada jugador recibe exactamente la respuesta del otro —la rotación $(i - 1 + N) mod N$ garantiza que nadie recibe su propia producción—; ninguna respuesta ajena es visible antes de tiempo; un jugador no puede enviar dos respuestas en la misma ronda; la evaluación se calcula en el servidor contra la melodía recibida; y la partida se cierra calculando la clasificación por promedio de precisión general. El recorrido en navegador con dos sesiones independientes reprodujo el mismo flujo: creación y unión a la sala por código, alternancia de rondas, pantalla de espera con el estado de envío de los demás participantes y galería final.
+
+*Intercambio de material y trazabilidad.* El objeto transferido es la producción simbólica final de la ronda anterior: en una ronda de dictado, el jugador escucha como MIDI la transcripción que otro jugador realizó; en una ronda de repentización, visualiza la transcripción que otro jugador produjo al cantar. Cada envío persiste el material recibido —autocontenido, con su semilla y la versión del generador—, su autor, el envío del que deriva y la evaluación embebida, de modo que la cadena completa de cada melodía se reconstruye sin datos derivados adicionales; la reconstrucción se verificó en la prueba de humo, que comprobó el encadenamiento de cada cadena.
+
+*Galería y retroalimentación.* La galería final presenta una diapositiva por melodía inicial con el viaje completo de sus versiones —la original del sistema y la producción de cada ronda, con su autor— y una diapositiva de resultados con la clasificación, las participaciones propias y el informe de errores. La galería se verificó con una partida de dos rondas con grabaciones de voz: cada mensaje de cadena lleva su autor y su evaluación, las grabaciones solo aparecen en los mensajes de repentización y solo cuando la configuración de la sala las habilita (`showRecordings`), y el informe de errores acompaña a cada participación. El informe de errores, las series de progreso del historial y las pistas de mejora se verifican con 18 pruebas unitarias —5 de informe de errores y 13 de tendencias y pistas— y se observan en las capturas de las Figuras 15, 16 y 19.
+
+*Módulo docente y recuperación.* El módulo docente implementa salones de clase, invitaciones por correo con aceptar, rechazar y re-invitar, consulta de resultados por estudiante con orden por métricas y espectación de partidas en vivo y terminadas con tres sub-vistas: intercambio de melodías entre jugadores, detalle por melodía y detalle por jugador. La autorización por rol se verificó: el estudiante no accede a la espectación ni al detalle de salones ajenos, el docente no puede jugar, la auto-promoción de rol se rechaza y el rol no es legible para los estudiantes. Las reglas de recuperación y abandono (sección 4.7.5) se verificaron con una segunda prueba de humo de 25 comprobaciones: retirada con paso de largo del material al sucesor, avance de la ronda solo con jugadores activos, ausencias excluidas del promedio y marcadas como tales, cierre manual de la ronda por el anfitrión con rechazo del cierre ajeno, cierre anticipado con menos de dos jugadores activos, transferencia del anfitrión y reingreso por código.
+
+#block(breakable: false)[
+#leyenda([Tabla], 26, [Verificación del videojuego multijugador])
+#set text(size: 10.5pt)
+#apatable(
+  columns: (4.2cm, 6.6cm, 4.2cm),
+  inset: (x: 4pt, y: 5pt),
+  header: ([*Verificación*], [*Alcance*], [*Resultado*]),
+  rows: (
+    ([Pruebas unitarias], [Dominio musical, reglas de juego, informe de errores, feedback y transcripción], [111 pruebas, sin fallos]),
+    ([Humo de la API (juego y docente)], [Roles, salas, rondas encadenadas, invitaciones, espectación y galería], [35 comprobaciones, sin fallos]),
+    ([Humo de la API (recuperación)], [Retirada, ausencias, cierre de ronda, anfitrión y reingreso], [25 comprobaciones, sin fallos]),
+    ([Compilación de producción], [Next.js, Payload y TypeScript], [Sin errores]),
+    ([Recorrido en navegador], [Flujo multijugador con dos sesiones, galería, historial y vistas docentes], [Verificado; Figuras 12 a la 19]),
+  ),
+)]
+
 === 5.1.5. Síntesis de resultados
 
-En síntesis, el generador cumple las restricciones estructurales en el 100 % de los casos, es reproducible y computacionalmente barato. La contrapartida es una variedad melódica limitada: predominan los intervalos de 0 a 2 semitonos, el ambitus utilizado es menor que el permitido y todas las melodías contienen notas repetidas. Esta brecha entre cumplimiento y variedad es el eje de la discusión.
+En síntesis, los objetivos que orientaron la construcción de los componentes del artefacto se cumplieron en el plano del diseño y de la implementación verificada. El generador produce ejercicios reproducibles que satisfacen todas sus restricciones; el evaluador mide por separado las dos dimensiones previstas y localiza el error; el transcriptor convierte audio vocal en secuencias de notas musicales con un coste computacional mínimo; y el videojuego integra los tres componentes en la mecánica multijugador de intercambio encadenado, con trazabilidad completa, retroalimentación y soporte docente. La Tabla 27 resume la evidencia por objetivo.
+
+#block(breakable: false)[
+#leyenda([Tabla], 27, [Síntesis de la evaluación por objetivo específico])
+#set text(size: 10.5pt)
+#apatable(
+  columns: (3.1cm, 3.6cm, 5.2cm, 3.1cm),
+  inset: (x: 4pt, y: 5pt),
+  header: ([*Objetivo*], [*Evaluación*], [*Resultado principal*], [*Evidencia*]),
+  rows: (
+    ([Generador procedural], [600 melodías (200 por nivel)], [100 % de cumplimiento de restricciones; reproducible; tiempo medio de generación inferior a 1 ms], [`generator-eval.test.ts`]),
+    ([Evaluador de similitud], [21 casos controlados], [$F_1$ separado por dimensión, emparejamiento uno a uno y tolerancias por tipo de ejercicio], [`analyzer.test.ts`]),
+    ([Transcripción automática], [Banco sintético de 25 casos y 9 pruebas], [Precisión 0.98 con el rango acotado; unos 2 s de audio en menos de 0.2 s, sin modelo preentrenado], [`tune:transcription`; `dsp-tracker.test.ts`]),
+    ([Videojuego multijugador], [111 unitarias, humos de 35 y 25, compilación y navegador], [Intercambio encadenado verificado de extremo a extremo, con galería, retroalimentación y módulo docente], [Humos de la API; Figuras 12–19]),
+  ),
+)]
 
 == 5.2. Discusión
 
-=== 5.2.1. Sobre el cumplimiento de las restricciones
+=== 5.2.1. Sobre el generador procedural de melodías
 
-El cumplimiento del 100 % es consecuencia directa del diseño de generar y verificar. La función de validación rechaza cualquier melodía que viole las restricciones y el generador reintenta con otra secuencia pseudoaleatoria. La ausencia de fallos en 600 melodías indica que el espacio de soluciones es factible para los tres niveles y que el presupuesto de 50 intentos es suficiente. El tiempo medio de 0.14 a 0.51 ms confirma que el costo de reintentar es despreciable para melodías de 8 a 24 notas.
+*Cumplimiento y reproducibilidad.* El cumplimiento del 100 % es consecuencia directa del diseño de generar y verificar. La función de validación rechaza cualquier melodía que viole las restricciones y el generador reintenta con otra secuencia pseudoaleatoria. La ausencia de fallos en 600 melodías indica que el espacio de soluciones es factible para los tres niveles y que el presupuesto de 50 intentos es suficiente. El tiempo medio de 0.14 a 0.51 ms confirma que el costo de reintentar es despreciable para melodías de 8 a 24 notas.
 
 La reproducibilidad refuerza la utilidad del generador en un contexto educativo y de investigación. Una melodía puede reconstruirse a partir de su semilla, su dificultad, su tempo y su compás, lo que permite auditar una partida, repetir un experimento o generar el mismo ejercicio para distintos jugadores. La sensibilidad a la semilla evita que todas las partidas compartan el mismo material.
 
-=== 5.2.2. Sobre el perfil melódico y la repetitividad
-
-El perfil melódico es consecuencia de las decisiones de diseño, ahora derivadas del estado del arte. La ponderación de selección de alturas sitúa el peso máximo en el grado conjunto (un semitono), por encima de la repetición (distancia 0) y de los saltos; la penalización de repetición crece con la dificultad (eje de frecuencia de patrones de Poćwiardowski et al., 2025) y la estructura de frases cierra cada frase en un tono estable. Como resultado, el contorno está dominado por el movimiento por grado conjunto: los intervalos de 1 a 2 semitonos representan el 80.3 %, 68.9 % y 73.7 % en baja, media y alta.
+*Perfil melódico y repetitividad.* El perfil melódico es consecuencia de las decisiones de diseño, ahora derivadas del estado del arte. La ponderación de selección de alturas sitúa el peso máximo en el grado conjunto (un semitono), por encima de la repetición (distancia 0) y de los saltos; la penalización de repetición crece con la dificultad (eje de frecuencia de patrones de Poćwiardowski et al., 2025) y la estructura de frases cierra cada frase en un tono estable. Como resultado, el contorno está dominado por el movimiento por grado conjunto: los intervalos de 1 a 2 semitonos representan el 80.3 %, 68.9 % y 73.7 % en baja, media y alta.
 
 La repetición de notas es escasa y decreciente con la dificultad: los intervalos de 0 semitonos representan el 19.6 %, 9.5 % y 0 %, y solo el 87 %, 82.5 % y 0 % de las melodías contienen un par de notas repetidas (la racha máxima fue de 2). Los cambios de dirección del contorno (2.1, 6.5 y 13.1) y las alturas distintas (3.5, 5.9 y 8.9) confirman un contorno variado. El ambitus real (4.0, 8.72 y 13.23 semitonos) sigue por debajo del máximo permitido, coherente con que el ambitus es un límite y no un objetivo: el generador no busca ocupar todo el registro, sino producir melodías cantables dentro de la tesitura.
 
 Esta variación es relevante para el uso pedagógico: los ejercicios ejercitan la identificación de grados conjuntos, la de saltos y la memoria de contornos, y la escasa repetición evita secuencias estáticas. La comparación con Troubadour es consistente con este diseño: allí la dificultad modula la presencia de intervalos específicos y de movimientos en direcciones alternadas (Pesek et al., 2020a); aquí ese efecto se logra mediante la ponderación por grado conjunto y la penalización de repetición, que escalan con el nivel.
 
-=== 5.2.3. Sobre la reproducibilidad y el uso pedagógico
-
-La reproducibilidad y el bajo costo computacional hacen que el generador sea adecuado para la generación de ejercicios en tiempo real y para la investigación replicable. La semilla permite reconstruir una melodía y verificar que la evaluación corresponde al material generado. La distribución equilibrada de tonalidades y modos evita un sesgo sistemático hacia una tonalidad o un modo, y la tasa de modulación coincide con la configuración: 48 % en media frente al 50 % previsto y 100 % en alta.
+*Variedad, equidad y uso de los ejercicios.* La reproducibilidad y el bajo costo computacional hacen que el generador sea adecuado para la generación de ejercicios en tiempo real y para la investigación replicable. La semilla permite reconstruir una melodía y verificar que la evaluación corresponde al material generado. La distribución equilibrada de tonalidades y modos evita un sesgo sistemático hacia una tonalidad o un modo, y la tasa de modulación coincide con la configuración: 48 % en media frente al 50 % previsto y 100 % en alta.
 
 No obstante, la reproducibilidad no garantiza la equidad entre jugadores. Dos semillas distintas pueden producir melodías con distinto ambitus real, distinta proporción de saltos y distinta variedad rítmica. En los datos, el ambitus real de la dificultad alta varía entre 3 y 26 semitonos, y el de la baja entre 1 y 6. Si dos jugadores reciben semillas distintas, la dificultad nominal es la misma, pero la dificultad efectiva puede diferir. Esta observación sugiere que la asignación de melodías debería estratificarse por el perfil real de la melodía, o que el generador debería aceptar solo melodías dentro de una banda de variedad.
 
-=== 5.2.4. Limitaciones y mejoras
+=== 5.2.2. Sobre el evaluador de similitud melódica
 
-La evaluación es estructural y computacional. No se realizó una valoración perceptual con docentes ni una comparación con ejercicios compuestos por humanos; por tanto, los resultados no establecen que las melodías sean musicalmente idiomáticas o pedagógicamente adecuadas. La muestra de 200 semillas por nivel describe el comportamiento del generador, pero no agota el espacio de semillas posibles.
+La medida $F_1$ penaliza de forma simétrica las omisiones y las notas de más, y el emparejamiento uno a uno impide que una nota de más puntúe dos veces: los casos controlados de la Tabla 24 confirman que una nota omitida solo degrada la exhaustividad y una nota adicional solo la precisión. La separación de las dos dimensiones es la propiedad más útil del diseño para la retroalimentación: un error de altura no contamina la puntuación rítmica ni viceversa, de modo que el jugador —y el docente en la espectación— identifica el tipo de error y no solo su magnitud.
 
-El generador tampoco modela silencios, ligaduras ni una gramática rítmica explícita. La variedad rítmica se limita a las duraciones permitidas y a los ataques que resultan de su suma; la dificultad alta incluye valores de 1.5 y 2/3, pero las síncopas no se generan como una estructura intencional.
+La distinción de tolerancias por tipo de entrada —50 ms para el dictado sobre rejilla y 150 ms para la respuesta transcrita— absorbe la variabilidad de los ataques del transcriptor sin renunciar al rigor en la entrada exacta, y la equivalencia de octava de la dificultad baja evita penalizar el registro en lugar de la altura relativa. Estas decisiones siguen el principio de collares de tolerancia ajustables por perfil de error descrito por Kumar et al. (2026), y el informe de errores —que señala cuánto se erró y dónde— se apoya en la observación de Kim y Cozzarin (2023) de que mostrar la magnitud del error permite al jugador re-estrategizar.
 
-De las mejoras propuestas en la versión anterior, dos se han incorporado en esta revisión —la penalización de la repetición y la estructura de frases— y una se aborda parcialmente, al controlar el perfil mediante la ponderación por grado conjunto. Quedan por delante tres mejoras:
+Quedan como límites del diseño dos decisiones deliberadas: la duración de las notas no se puntúa, sino que se conserva para la visualización y la reproducción, y el puntaje global es el promedio aritmético de las dos dimensiones, transparente pero indiferenciado; una media ponderada exigiría evidencia empírica sobre el peso relativo de cada dimensión que este capítulo no aporta.
+
+=== 5.2.3. Sobre la transcripción automática de audio a MIDI
+
+La elección de un tracker DSP frente a un modelo de aprendizaje automático es una compensación deliberada entre precisión y coste computacional, justificada en la sección 4.6.1: los métodos DSP resuelven la estimación de altura monofónica, varios modelos de canto de alto rendimiento delegan esa estimación en estimadores clásicos como pYIN, y las restricciones del navegador —sin servidor, sin exponer el audio del jugador y con baja latencia— descartan los modelos pesados. Los resultados confirman la parte práctica de la compensación: la transcripción corre en el navegador en menos de 0.2 s por cada 2 s de audio, sin modelo preentrenado y sin que el audio salga del equipo.
+
+El hallazgo técnico más relevante es el origen de las notas espurias: no el ruido blanco, sino el ruido tonal por debajo del registro cantado. Esto explica por qué acotar el rango de inferencia a 75–1500 Hz elevó la precisión de 0.30 a 0.98 sin perder notas reales, mientras que el filtrado por amplitud resultó ineficaz: las notas falsas no son señales débiles, sino componentes tonales ajenas al canto que se eliminan acotando la banda de búsqueda y no el umbral de amplitud.
+
+La consecuencia de diseño es un algoritmo auditable y determinista —TypeScript puro, sin cajas negras— cuyo comportamiento en condiciones controladas está bien caracterizado. La limitación de la evidencia es el origen sintético del corpus: las 25 secuencias de prueba reproducen vibrato, ruido y transitorios de respiración, pero no toda la variabilidad de una interpretación vocal real, y las cifras describen el comportamiento del algoritmo en esas condiciones controladas.
+
+=== 5.2.4. Sobre el videojuego en línea y la mecánica de intercambio
+
+La mecánica central del videojuego —el intercambio encadenado de producciones musicales entre jugadores— está implementada y verificada de extremo a extremo: la salida de cada jugador se convierte en el ejercicio del siguiente, nadie recibe su propia producción y la trazabilidad conserva cada paso de la cadena. Esta mecánica difiere del multijugador de las plataformas de entrenamiento auditivo existentes, donde todos los jugadores resuelven la misma secuencia en paralelo (Pesek et al., 2020a); la inspiración proviene de los juegos de teléfono descompuesto y su formulación concreta es una contribución propia del diseño (sección 4.7.3).
+
+El intercambio encadenado tiene además un efecto técnico directo: hace que el material de los ejercicios deje de ser solo generado por el sistema para incluir las producciones de los propios jugadores, con sus omisiones y sus transformaciones. Esto exige que la evaluación sea robusta frente a respuestas imperfectas —la situación que justifica el emparejamiento bipartito y las tolerancias del evaluador— y que cada respuesta se evalúe contra el material realmente recibido, como verifican las pruebas de humo. La persistencia trazable —material recibido, autor, envío de origen y evaluación embebida— sostiene la galería y la espectación sin datos derivados y permite auditar una partida completa.
+
+Las decisiones de interacción se orientan al mismo fin: la evaluación se calcula en el servidor, de modo que el cliente no puede alterar los resultados; las reglas de ausencias y retiradas mantienen la cadena sin romperse —el material de un jugador ausente pasa sin transformar a su sucesor—; y el feedback separa la puntuación del informe de errores y de las pistas de mejora, siguiendo la distinción entre feedback summative y formativo que Zhang et al. (2025) identifican como carencia de los sistemas de evaluación musical basados solo en puntajes. El módulo docente responde, a su vez, a la necesidad de supervisar el progreso y los tipos de error de los estudiantes que los docentes expresaron en Troubadour (Pesek et al., 2020a).
+
+En términos del DSRM, los resultados de este capítulo corresponden a la demostración del artefacto —el sistema ejecuta el flujo de juego previsto en sesiones controladas— y a la evaluación técnica de sus componentes frente a los objetivos definidos para la solución (Peffers et al., 2008). Los retornos a la actividad de diseño documentados en la sección 4.1.1 —la sustitución del transcriptor, la acotación del rango de frecuencias y la separación de tolerancias— son la iteración entre la evaluación y el diseño que la metodología contempla: el DSRM es un modelo nominal y no una secuencia rígida, y las mejoras detectadas se incorporaron a la siguiente iteración del artefacto.
+
+=== 5.2.5. Limitaciones y mejoras
+
+La evaluación del generador es estructural y computacional: describe el comportamiento del algoritmo sobre 200 semillas por nivel, pero no agota el espacio de semillas posibles, y el cumplimiento de las restricciones no establece por sí solo que una melodía sea idiomática. El generador tampoco modela silencios, ligaduras ni una gramática rítmica explícita: la variedad rítmica se limita a las duraciones permitidas y a los ataques que resultan de su suma, y la dificultad alta incluye valores de 1.5 y 2/3, pero las síncopas no se generan como una estructura intencional. En el evaluador, la duración de las notas queda fuera de la puntuación y el puntaje global no distingue la gravedad relativa de cada dimensión. En la transcripción, la evidencia proviene de audio sintético. En la plataforma, la latencia del transporte de sincronización no se midió, el piano roll reduce la validez ecológica de la lectura respecto del pentagrama y la lectura de las colecciones de juego permanece abierta a nivel de API (sección 4.8.5).
+
+De las mejoras propuestas en la versión anterior del generador, dos se incorporaron —la penalización de la repetición y la estructura de frases— y una se aborda parcialmente, al controlar el perfil mediante la ponderación por grado conjunto. Las mejoras que siguen abiertas se concentran en cuatro frentes:
 
 #listasin[
   + *Fijar un perfil objetivo, no solo un máximo.* Definir una distribución objetivo de intervalos y un ambitus objetivo por nivel, y aceptar una melodía solo si su perfil cae dentro de una banda.
   + *Medir la diversidad en la validación.* Incluir el número de alturas distintas, la proporción de intervalos repetidos y los cambios de dirección como criterios de aceptación automáticos.
-  + *Validar con docentes y comparar con ejercicios humanos.* Complementar la verificación estructural con una valoración musical y pedagógica, y contrastar las melodías generadas con ejercicios compuestos por especialistas.
+  + *Ajustar el puntaje compuesto.* Valorar la inclusión de la duración de las notas y documentar la interpretación del promedio global entre las dos dimensiones.
+  + *Endurecer la plataforma.* Medir la latencia del transporte de sincronización, restringir la lectura de las colecciones de juego a nivel de API y persistir los parámetros de inferencia junto con cada transcripción.
 ]
 
-=== 5.2.5. Respuesta al primer objetivo específico
+=== 5.2.6. Respuesta a los objetivos específicos
 
-El primer objetivo específico se cumple en el plano del diseño y de la implementación verificada. El algoritmo existe, genera ejercicios para dictado y repentización, satisface las restricciones estructurales en el 100 % de los casos evaluados, es reproducible y su costo computacional es despreciable. La evidencia también muestra que la reforma derivada del estado del arte mejoró la variedad melódica: la repetición de notas se redujo de forma acusada (los intervalos de 0 semitonos pasaron del 35–41 % al 0–19.6 %) y los contornos son más variados, todo ello dentro de una tesitura cantable. La dificultad nominal se aproxima así a una dificultad musical efectiva, aunque la equivalencia exacta entre ambas y la idoneidad pedagógica siguen requiriendo la validación con docentes y la comparación con ejercicios humanos.
+*Primer objetivo específico —generador procedural—.* El objetivo se cumple en el plano del diseño y de la implementación verificada: el algoritmo existe, genera ejercicios para dictado y repentización, satisface las restricciones estructurales en el 100 % de los casos evaluados, es reproducible y su costo computacional es despreciable. La evidencia muestra además que la reforma derivada del estado del arte mejoró la variedad melódica: la repetición de notas se redujo de forma acusada (los intervalos de 0 semitonos pasaron del 35–41 % al 0–19.6 %) y los contornos son más variados, todo ello dentro de una tesitura cantable.
 
-La evaluación de la calidad musical con docentes y la comparación con ejercicios humanos son actividades que complementan este resultado y permiten pasar de la verificación estructural a la validación pedagógica.
+*Segundo objetivo específico —evaluador de similitud—.* El objetivo se cumple: el algoritmo existe, está implementado y verificado, mide por separado la precisión de alturas y la precisión rítmica mediante emparejamiento bipartito máximo, aplica tolerancias por tipo de ejercicio y localiza el error para la retroalimentación. Las 21 pruebas unitarias confirman su comportamiento ante omisiones, adiciones, errores de altura, desplazamientos de ataque, duplicados, empates y secuencias vacías.
+
+*Tercer objetivo específico —transcripción automática—.* El objetivo se cumple: el algoritmo convierte interpretaciones vocales de audio en secuencias evaluables de notas musicales dentro del navegador, sin modelo preentrenado y sin transferir el audio del jugador, con una precisión de 0.98 sobre el banco sintético tras acotar el rango de inferencia y con un coste computacional mínimo (unos 2 s de audio en menos de 0.2 s).
+
+*Cuarto objetivo específico —videojuego en línea—.* El objetivo se cumple: el videojuego implementa las mecánicas de dictado y repentización, y la mecánica de intercambio encadenado de producciones musicales entre jugadores funciona de extremo a extremo —con la rotación que impide la autoasignación y con la trazabilidad completa de cada cadena—. La evaluación automática, la galería, el historial, la retroalimentación y el módulo docente operan sobre las producciones reales de los jugadores, verificados con 111 pruebas unitarias, dos pruebas de humo de la API (35 y 25 comprobaciones), una compilación de producción sin errores y recorridos en navegador con dos sesiones independientes.
+
+// ============ Capítulo VI ============
+// Conclusiones y recomendaciones sobre los objetivos correspondientes a los
+// componentes del artefacto y su integración. Enmarcado en las actividades de
+// evaluación y comunicación del DSRM (Peffers et al., 2008).
+
+= Capítulo VI: Conclusiones y recomendaciones
+
+El presente capítulo recoge las conclusiones y las recomendaciones de la investigación. En el marco del Design Science Research Methodology (DSRM), corresponde a las actividades de evaluación y comunicación (Peffers et al., 2008): la evaluación comparó los objetivos definidos para la solución con los resultados observados durante la demostración y las pruebas del artefacto, reportados en el capítulo V; la comunicación se realiza mediante este documento, que describe el problema y su importancia, el artefacto y su utilidad, el rigor de su diseño y la evidencia de su funcionamiento. Las conclusiones se organizan en torno a los objetivos que orientaron la construcción del artefacto.
+
+== 6.1. Conclusiones
+
+#listasin[
+  + *Se desarrolló el videojuego en línea multijugador de entrenamiento auditivo propuesto.* El artefacto integra las tres capacidades computacionales que motivaron la investigación —generación melódica procedural, análisis de similitud melódica y transcripción automática de audio a MIDI— en una aplicación web con intercambio encadenado de producciones musicales entre jugadores, concebida para el desarrollo de habilidades auditivas en estudiantes de música. El flujo completo está implementado: cuentas y roles, salas por código, rondas alternadas de dictado y repentización, evaluación automática en el servidor, galería final, historial del estudiante y módulo docente. Su funcionamiento se verificó con 111 pruebas unitarias, dos pruebas de humo de la API (35 y 25 comprobaciones), una compilación de producción sin errores y recorridos en navegador con dos sesiones independientes. En términos del DSRM, la investigación documenta las actividades de diseño y desarrollo y de demostración del artefacto, incorpora la iteración entre la evaluación y el diseño que la metodología contempla y comunica el resultado en el presente documento.
+
+  + *Se diseñó e implementó el algoritmo generador de estructuras melódicas simbólicas.* El generador produce ejercicios de dictado y repentización con restricciones musicales explícitas —longitud, intervalo máximo, ambitus, escala, modulación, figuras rítmicas y tesitura cantable— y es determinista a partir de una semilla. La evaluación sobre 600 melodías (200 por nivel de dificultad) mostró 100 % de cumplimiento de las restricciones estructurales, reproducibilidad exacta y tiempos de generación inferiores a 1 ms de media. La variedad melódica mejoró respecto de la versión anterior: los intervalos de 0 semitonos se redujeron del 35–41 % al 0–19.6 %, los cambios de dirección del contorno se duplicaron con creces y el registro quedó acotado a una tesitura cantable. El objetivo se cumple en el plano del diseño y de la implementación verificada.
+
+  + *Se diseñó e implementó el algoritmo de análisis de similitud melódica.* El evaluador compara la melodía de referencia con la respuesta del jugador mediante emparejamiento bipartito máximo, calcula precisión, exhaustividad y medida $F_1$ por dimensión —alturas y ataques, de forma independiente—, aplica tolerancias por tipo de ejercicio (50 ms para el dictado sobre rejilla y 150 ms para la respuesta transcrita, con equivalencia de octava en la repentización de dificultad baja) y localiza el error para la retroalimentación. Las 21 pruebas unitarias sobre casos controlados confirman que las dos dimensiones no se contaminan entre sí, que las omisiones y las adiciones se penalizan donde corresponde y que los casos degenerados se resuelven sin valores indefinidos.
+
+  + *Se diseñó e implementó el algoritmo de transcripción automática de audio a MIDI.* El transcriptor convierte interpretaciones vocales monofónicas en secuencias evaluables de notas musicales mediante un tracker DSP —YIN para la altura, flujo espectral para los ataques y segmentación por altura estable— que se ejecuta en un Web Worker del navegador, sin modelo preentrenado y sin que el audio del jugador salga del equipo. Sobre un banco sintético de 25 casos con vibrato, ruido y transitorios de respiración, acotar el rango de inferencia a 75–1500 Hz elevó la precisión de 0.30 a 0.98 sin perder notas reales —el filtrado por amplitud resultó ineficaz—, y el algoritmo procesa unos 2 s de audio en menos de 0.2 s.
+
+  + *Se desarrolló el videojuego en línea con las mecánicas de dictado y repentización melódica.* La mecánica de intercambio encadenado —la producción de cada jugador se convierte en el ejercicio del siguiente, sin que nadie reciba la propia— está verificada de extremo a extremo junto con sus invariantes: asignación por rotación, evaluación en el servidor contra el material recibido, bloqueo del doble envío y cierre con clasificación por promedio de precisión general. El soporte al juego está implementado y verificado: galería final con el viaje completo de cada melodía, grabaciones de voz con política de datos y consentimiento informado, informe de errores y retroalimentación formativa, historial con tendencias temporales, módulo docente con salones de clase, invitaciones y espectación de partidas, y reglas de recuperación y abandono que preservan la cadena ante ausencias y retiradas. La persistencia conserva la trazabilidad completa de cada producción intercambiada.
+]
+
+== 6.2. Recomendaciones
+
+Sobre el generador, se recomienda fijar perfiles objetivo —distribución de intervalos y ambitus por nivel— y aceptar solo las melodías cuyo perfil caiga dentro de una banda, así como incorporar métricas de diversidad (alturas distintas, intervalos repetidos y cambios de dirección) como criterios de aceptación automáticos. Conviene además valorar la transposición de la referencia a la tesitura cómoda del jugador en la repentización.
+
+Sobre el evaluador, se recomienda revisar si la duración de las notas debe formar parte de la puntuación y documentar la interpretación del puntaje compuesto; las tolerancias configurables por perfil deben mantenerse como mecanismo de ajuste.
+
+Sobre la transcripción, se recomienda ampliar la validación más allá del audio sintético y persistir los parámetros de inferencia junto con cada transcripción, de modo que cada resultado sea reproducible con su configuración exacta.
+
+Sobre la plataforma, se recomienda sustituir el sondeo por un transporte de tiempo real —un servicio de publicación/suscripción administrado o un servidor WebSocket propio— y medir la latencia de sincronización, restringir la lectura de las colecciones de juego a nivel de API, valorar la representación en pentagrama como alternativa al piano roll para la lectura en repentización, plantear la adaptación a dispositivos móviles y ofrecer el cronómetro por ronda como configuración opcional. Para un despliegue fuera del entorno de desarrollo, las grabaciones de voz deben migrarse a almacenamiento de objetos conservando las garantías de acceso descritas en la sección 4.8.4.
 
 = Referencias
 

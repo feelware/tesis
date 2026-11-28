@@ -2,7 +2,7 @@
 
 **Proyecto:** Tesis – videojuego web multijugador para entrenamiento auditivo  
 **Fecha de consolidación:** 3 de noviembre de 2026  
-**Última actualización:** 26 de noviembre de 2026
+**Última actualización:** 27 de noviembre de 2026
 **Idioma principal de trabajo:** español
 **Estado del desarrollo:** existe un prototipo del videojuego en la rama `prototipo` (Next.js + Payload + PostgreSQL, con generador, analizador y transcripción integrados y verificados). Desde el 25-11-2026 el prototipo es **multijugador**: cuentas de usuario, salas por código y rondas encadenadas (la salida de cada jugador es la entrada de otro en la ronda siguiente), verificado con una partida simulada de dos usuarios (ver sección 15.3). El documento de tesis está migrado a Typst (`docs/tesis/tesis.typ`) con problema y objetivos actualizados. El capítulo IV fue reescrito el 19-11-2026 para reflejar el prototipo y para separar explícitamente lo implementado de lo especificado como diseño (ver sección 21). En la rama `prototipo`, las secciones de diseño de la versión completa se renderizan; en `prototipo-no-placeholders` se comentaron temporalmente. La revisión del estado del arte se encuentra en marcha conforme a PRISMA 2020 (ver sección 6.5): búsqueda ejecutada en cuatro fuentes, cadenas restringidas, etapa 3 de screening completada y **etapa 4 (texto completo) completada** (76 incluidos de los 448; ver sección 6.5).
 
@@ -18,7 +18,7 @@ La propuesta combina tres capacidades computacionales:
 
 1. **Generación procedural de melodías simbólicas** con parámetros pedagógicos explícitos.
 2. **Evaluación de similitud melódica** entre una melodía de referencia y la respuesta del jugador, separando precisión de alturas y precisión rítmica.
-3. **Transcripción automática de audio a una representación simbólica/MIDI**, para convertir las interpretaciones vocales de los jugadores en secuencias de notas evaluables.
+3. **Transcripción automática de audio a una representación simbólica/MIDI**, para convertir las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales.
 
 Estas capacidades se integran en un videojuego web con salas multijugador creadas mediante códigos. La mecánica diferenciadora consiste en que las melodías y respuestas producidas por los jugadores se intercambian entre sí a lo largo de rondas sucesivas. El intercambio, y no la acumulación de puntos o insignias, constituye el núcleo de la experiencia lúdica.
 
@@ -63,27 +63,28 @@ La investigación busca abordar esta problemática mediante un videojuego que in
 
 ### 3.2. Problema general vigente en el borrador
 
-> ¿En qué medida el uso de un videojuego en línea basado en generación melódica procedural y análisis de similitud melódica contribuye al desarrollo de habilidades auditivas en estudiantes de música?
+> ¿En qué medida el uso de un videojuego en línea basado en generación melódica procedural, análisis de similitud melódica y transcripción automática de audio a MIDI, con intercambio encadenado de producciones musicales entre jugadores, contribuye al desarrollo de habilidades auditivas en estudiantes de música?
 
 Esta es la formulación vigente en `tesis/tesis.typ` (actualizada por el tesista el 11 de noviembre de 2026). Sustituye a la anterior ("¿De qué manera un videojuego en línea basado en técnicas de generación y análisis de similitud melódica facilita...") y recoge parcialmente la alternativa que este documento proponía.
 
-Observación pendiente de confirmar con el tesista y el asesor: la formulación vigente menciona generación procedural y similitud melódica, pero no menciona la transcripción automática de canto ni la mecánica de intercambio entre jugadores, que siguen siendo componentes del diseño (secciones 7 y 10). Si se desea que el problema general los refleje, debe proponerse una redacción explícita; no modificar la pregunta sin validación.
+Observación resuelta (27-11-2026): por indicación del tesista, la formulación general (problema y objetivo) fue ampliada para mencionar la transcripción automática de audio a MIDI y el intercambio encadenado de producciones musicales entre jugadores, además de la generación melódica procedural y el análisis de similitud melódica. La transcripción tiene además problema y objetivo específicos propios (ver 4.3).
 
 ### 3.3. Problemas específicos del borrador
 
-Problemas específicos vigentes (actualizados por el tesista el 11 de noviembre de 2026):
+Problemas específicos vigentes (redacción del tesista del 11 de noviembre de 2026; el problema 3, sobre transcripción automática de audio a MIDI, añadido el 27 de noviembre de 2026 por decisión del tesista):
 
 1. ¿Cómo influye el diseño de un algoritmo generador de estructuras melódicas simbólicas en su efectividad para la generación automática de ejercicios de dictado y repentización melódica?
-2. ¿Cómo influye el diseño de un algoritmo de análisis de similitud melódica en su efectividad para la evaluación de transcripciones e interpretaciones musicales de los jugadores?
-3. ¿Qué impacto tienen los componentes de un videojuego en línea que implementa mecánicas de dictado y repentización melódica en el desarrollo de habilidades auditivas en estudiantes de música?
-4. ¿Cómo la validación del videojuego implementado mediante un estudio experimental con estudiantes de música demuestra la efectividad pedagógica de dicho videojuego?
+2. ¿Cómo influye el diseño de un algoritmo de análisis de similitud melódica en su efectividad para la evaluación de transcripciones musicales e interpretaciones vocales de los jugadores?
+3. ¿Cómo influye el diseño de un algoritmo de transcripción automática de audio a MIDI en su efectividad para la conversión de las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales?
+4. ¿Qué impacto tienen los componentes de un videojuego en línea que implementa mecánicas de dictado y repentización melódica en el desarrollo de habilidades auditivas en estudiantes de música?
+5. ¿Cómo la validación del videojuego implementado mediante un estudio experimental con estudiantes de música demuestra la efectividad pedagógica de dicho videojuego?
 
 La advertencia anterior sobre el "modelo generativo existente" queda resuelta: los problemas ya se formulan en términos de **algoritmos** propios (generador procedural y comparador), no de integración de modelos preexistentes.
 
 Observaciones de redacción pendientes (no modificar sin validación):
 
-- Ningún problema específico menciona la transcripción automática de audio a MIDI. Decisión del tesista (11-11-2026): **no tendrá problema ni objetivo propios**; queda relegada al problema/objetivo de la construcción del videojuego. El componente se implementa como parte del artefacto (sección 10).
-- El problema 4 mantiene la sintaxis de pregunta ("¿Cómo la validación ... demuestra ...?"); su redacción merece revisión.
+- ~~Ningún problema específico menciona la transcripción automática de audio a MIDI. Decisión del tesista (11-11-2026): **no tendrá problema ni objetivo propios**; queda relegada al problema/objetivo de la construcción del videojuego.~~ **Sustituida el 27-11-2026:** por decisión del tesista, la transcripción automática de audio a MIDI tiene problema y objetivo específicos propios (posición 3 en ambas listas). El componente se sigue implementando como parte del artefacto (secciones 10 y 4.6).
+- El problema 5 (antes 4) mantiene la sintaxis de pregunta ("¿Cómo la validación ... demuestra ...?"); su redacción merece revisión.
 
 ---
 
@@ -91,26 +92,43 @@ Observaciones de redacción pendientes (no modificar sin validación):
 
 ### 4.1. Objetivo general actualmente redactado
 
-> Desarrollar un videojuego en línea basado en generación melódica procedural y análisis de similitud melódica para el desarrollo de habilidades auditivas en estudiantes de música.
+> Desarrollar un videojuego en línea basado en generación melódica procedural, análisis de similitud melódica y transcripción automática de audio a MIDI, con intercambio encadenado de producciones musicales entre jugadores, para el desarrollo de habilidades auditivas en estudiantes de música.
 
-Objetivo vigente en `tesis/tesis.typ` (actualizado por el tesista el 11 de noviembre de 2026). La revisión que este documento proponía ya no aplica: el objetivo refleja la generación procedural. Se mantiene la observación del apartado 3.2: la transcripción automática de canto y la mecánica multijugador no aparecen mencionadas.
+Objetivo vigente en `tesis/tesis.typ` (actualizado por el tesista el 11 de noviembre de 2026 y ampliado el 27 de noviembre de 2026). La revisión que este documento proponía ya no aplica: el objetivo refleja la generación procedural. La observación del apartado 3.2 queda resuelta: el objetivo general menciona ahora también la transcripción automática de audio a MIDI y el intercambio encadenado de producciones musicales entre jugadores.
 
 ### 4.2. Objetivos específicos actuales
 
-Objetivos vigentes en `tesis/tesis.typ` (corregidos por el tesista el 11-11-2026), transcritos tal como están redactados hoy:
+Objetivos vigentes en `tesis/tesis.typ` (corregidos por el tesista el 11-11-2026; el objetivo 3, sobre transcripción automática de audio a MIDI, añadido el 27-11-2026 por decisión del tesista), transcritos tal como están redactados hoy:
 
 1. Diseñar un algoritmo generador de estructuras melódicas simbólicas para la generación automática de ejercicios de dictado y repentización melódica.
-2. Diseñar un algoritmo de análisis de similitud melódica para la evaluación de transcripciones e interpretaciones musicales de los jugadores.
-3. Desarrollar un videojuego en línea que implementa mecánicas de dictado y repentización melódica para el desarrollo de habilidades auditivas en estudiantes de música.
-4. Validar el videojuego implementado mediante un estudio experimental con estudiantes de música para demostrar la efectividad pedagógica de dicho videojuego.
+2. Diseñar un algoritmo de análisis de similitud melódica para la evaluación de transcripciones musicales e interpretaciones vocales de los jugadores.
+3. Diseñar un algoritmo de transcripción automática de audio a MIDI para la conversión de las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales.
+4. Desarrollar un videojuego en línea que implementa mecánicas de dictado y repentización melódica para el desarrollo de habilidades auditivas en estudiantes de música.
+5. Validar el videojuego implementado mediante un estudio experimental con estudiantes de música para demostrar la efectividad pedagógica de dicho videojuego.
 
-Antes había cinco objetivos; el dedicado a la transcripción musical automática (audio a MIDI) no existe como objetivo propio por decisión del tesista (ver 4.3).
+Historial: antes había cinco objetivos; el dedicado a la transcripción musical automática (audio a MIDI) se retiró el 11-11-2026 por decisión del tesista (ver 4.3) y se restituyó el 27-11-2026.
 
 ### 4.3. Ajustes pendientes tras la actualización de objetivos
 
 El tesista aplicó las correcciones de redacción el 11-11-2026 (objetivo 4 reformulado en infinitivo, "Tabla 4.1" corregido a "Tabla 3", erratas de 1.1/2.1/3.2.2 resueltas) y tomó la decisión sobre la transcripción automática: **no tendrá objetivo asociado** y queda relegada al problema/objetivo de la construcción del videojuego; se implementa igualmente como componente del artefacto (sección 10) porque es necesaria para evaluar la repentización.
 
 Corregido el 19-11-2026: el objetivo 2 ya termina en punto ("...de los jugadores.").
+
+**Actualización (27-11-2026), transcripción con problema y objetivo propios:** por decisión del tesista, la transcripción automática de audio a MIDI **sí tiene problema y objetivo específicos propios**, sustituyendo la decisión del 11-11-2026 (ambas listas pasan de cuatro a cinco ítems; el nuevo ocupa la posición 3 y el resto se renumera). Cambios aplicados en `docs/tesis/tesis.typ`:
+
+- 1.2.2: nuevo problema 3 ("¿Cómo influye el diseño de un algoritmo de transcripción automática de audio a MIDI en su efectividad para la conversión de las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales?"); el problema del videojuego pasa a 4 y el de validación a 5.
+- 1.4.2: nuevo objetivo 3 ("Diseñar un algoritmo de transcripción automática de audio a MIDI para la conversión de las interpretaciones vocales de los jugadores en secuencias evaluables de notas musicales."); el objetivo del videojuego pasa a 4 y el de validación a 5.
+- Tabla 4 (trazabilidad objetivos–secciones) actualizada: OE1 → 4.3 y 4.4; OE2 → 4.5; **OE3 → 4.6 (transcripción)**; OE4 → 4.2 y 4.7 a 4.9 (arquitectura, mecánicas de juego, persistencia e interfaz); OE5 → capítulos III y V. La inserción en la posición 3 deja sin cambios las referencias del capítulo V ("primer objetivo específico" = generador = OE1) y las de la sección 22 de este documento (OE1/OE2). Verificado con `typst compile` sin errores.
+
+Sigue abierta la observación del apartado 3.2 sobre el **problema y el objetivo generales**: nombran solo generación procedural y análisis de similitud, no la transcripción ni la mecánica de intercambio; al estar ya cubierta la transcripción a nivel específico, la observación queda reducida a la redacción general (más la mecánica de intercambio), que requiere validación del tesista y el asesor antes de modificarse.
+
+**Actualización (27-11-2026, segunda): alcance vocal del transcriptor, redacción general y terminología.** Por indicación del tesista:
+
+- **Problema y objetivo generales ampliados** (1.2.1 y 1.4.1): ahora nombran las tres capacidades —generación melódica procedural, análisis de similitud melódica y transcripción automática de audio a MIDI— y el intercambio encadenado de producciones musicales entre jugadores (mismo vocabulario de 4.7.3). Queda resuelta la observación del apartado 3.2 (ambos textos y sus notas en 3.2/4.1 actualizados).
+- **Problema y objetivo 2 reformulados** en clave de alcance vocal: «...para la evaluación de transcripciones musicales e interpretaciones vocales de los jugadores» (antes «transcripciones e interpretaciones musicales»).
+- **Problema y objetivo 3 reformulados**: «...en secuencias evaluables de notas musicales» (antes «en secuencias de notas evaluables»).
+- **Regla terminológica del tesista:** «secuencias de notas» siempre se escribe «secuencias de notas musicales» (aplicada en 4.6.1 y 4.6.6 de la tesis; registrada también en taste).
+- **Alcance del transcriptor reducido a interpretaciones vocales:** la validación del transcriptor con grabaciones de instrumentos musicales no es necesaria y queda como **trabajo futuro** (asentado al final de 4.10.5 de la tesis: «El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores: la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro»).
 
 El objetivo de evaluación requiere especial atención: la factibilidad de un diseño experimental con grupo control, pretest, postest e intervención suficiente debe contrastarse con el calendario, el tamaño de muestra y la disponibilidad de estudiantes.
 
@@ -817,6 +835,8 @@ Preparar un conjunto pequeño de grabaciones vocales con:
 - diferentes micrófonos y navegadores.
 
 Comparar la transcripción automática con MIDI de referencia y calcular precisión de altura y onset. Esta validación técnica no sustituye la evaluación pedagógica del videojuego.
+
+**Alcance (27-11-2026, decisión del tesista):** la validación se limita a **interpretaciones vocales** de los jugadores; no es necesario validar el transcriptor con grabaciones de instrumentos musicales, que queda como **trabajo futuro** (asentado al final de 4.10.5 de la tesis).
 
 Estado en el prototipo (rama `prototipo`): `@spotify/basic-pitch` quedó integrado y verificado con audio sintético (el modelo detecta correctamente el La4 de una sinusoide de 2 s; ejecutable con `npm run smoke:basic-pitch`). La inferencia corre en un Web Worker; el audio se remuestrea a 22050 Hz mono, se recorta el silencio inicial y se normalizan las notas (redondeo de altura, orden por ataque, fusión de segmentos contiguos de la misma altura con menos de 80 ms de separación). Verificado además en navegador real: la transcripción completa dos veces en una misma partida sin bloquear la interfaz. Hallazgo técnico confirmado: dentro de un Web Worker, el backend `webgl` de TensorFlow.js deja de avanzar en `model.execute`; se fuerza el backend `cpu` antes de inferir (y se fija `@tensorflow/tfjs` 3.21.0 como dependencia directa para compartir una única instancia con Basic Pitch). **Falta validar con grabaciones de voz cantada real**, que es la validación exigida en este apartado.
 
@@ -1573,7 +1593,7 @@ Orden recomendado, priorizando decisiones que pueden invalidar el diseño:
 ### Prioridad 1 – Actualizar coherencia académica
 
 1. (Completado el 11-11-2026) Revisar problema general y problemas específicos: actualizados por el tesista en el borrador.
-2. (Completado parcialmente el 11-11-2026) Actualizar objetivos: objetivos nuevos redactados en el borrador; quedan pendientes la decisión sobre la transcripción automática como objetivo y las correcciones de redacción del apartado 4.3.
+2. (Completado el 27-11-2026) Actualizar objetivos: objetivos nuevos redactados en el borrador; la decisión sobre la transcripción automática como objetivo se resolvió el 27-11-2026 (tiene problema y objetivo propios; ver 3.3, 4.2 y 4.3). Queda pendiente la revisión de redacción del problema 5 (antes 4).
 3. Ajustar la sección metodológica DSRM para que distinga claramente diseño/desarrollo, demostración y evaluación.
 4. Revisar alcance y criterios de evaluación con el asesor.
 
@@ -1855,3 +1875,28 @@ El capítulo sigue la estructura de Freire (2025): 5.1 Resultados y 5.2 Discusi�
 - **Tablas 19–23:** configuración, cumplimiento y tiempo, distribución de intervalos, ambitus/duración/modulación y variedad melódica.
 
 Si se agrega la sección del evaluador, usar 5.1.6 y 5.2.6 (o renumerar) y continuar la numeración de tablas y figuras desde 24 y 22, respectivamente.
+
+### 22.7. Actualización (27-11-2026): capítulo V ampliado por objetivos y capítulo VI nuevo
+
+Reescritura del capítulo V y redacción del capítulo VI en `docs/tesis/tesis.typ`. Compila sin errores con `typst compile` (117 páginas). El alcance pedido por el tesista: resultados en función de los objetivos de los componentes del artefacto (generador, evaluador, transcripción y videojuego), sin mencionar el objetivo pendiente ni temas de validación con estudiantes, y conclusiones centradas en lo efectivamente hecho. El párrafo introductorio que decía "correspondiente al primer objetivo específico" quedó reemplazado.
+
+**Capítulo V (reorganizado por objetivos):**
+
+- **5.1 Resultados:** 5.1.1 generador (conserva Tablas 19–23 y Figuras 20–21; los antiguos encabezados 5.1.1–5.1.5 se convirtieron en encabezados de párrafo: configuración, cumplimiento, perfil, variedad, síntesis), 5.1.2 evaluador, 5.1.3 transcripción, 5.1.4 videojuego multijugador, 5.1.5 síntesis. **5.2 Discusión:** 5.2.1 generador (fusiona los antiguos 5.2.1–5.2.3 en tres encabezados de párrafo), 5.2.2 evaluador, 5.2.3 transcripción, 5.2.4 videojuego y mecánica de intercambio, 5.2.5 limitaciones y mejoras, 5.2.6 respuesta a los cuatro objetivos.
+- **Tablas nuevas (sin figuras nuevas):** Tabla 24, comportamiento del evaluador en casos controlados con los valores exactos de `src/lib/music/analyzer.test.ts` (p. ej. nota omitida 1 de 4: P=1.00, R=0.75, F1=0.86; altura incorrecta 1 de 3: F1=0.67; ataque fuera de tolerancia 1 de 2: F1 ritmo=0.50; octava en dificultad baja: F1=1.00); Tabla 25, banco sintético de transcripción (0.30 → 0.98 con rango 75–1500 Hz; filtrado por amplitud ineficaz); Tabla 26, verificación del videojuego (111 unitarias, humos de 35 y 25 comprobaciones, build sin errores, navegador con capturas de las Figuras 12–19); Tabla 27, síntesis de la evaluación por objetivo.
+- **Datos verificados antes de escribir:** `npm test` (111 pruebas, todo verde) y `npx vitest run src/lib/music/generator-eval.test.ts` (las métricas musicales coinciden con las Tablas 20–23; los tiempos varían por máquina y se conservaron los de la ejecución documentada del 24-11-2026).
+- **Correcciones menores:** la columna "Repetidos (%)" de la Tabla 23 se renombró "Intervalos de 0 st (%)" (sus valores son la proporción de intervalos de 0 semitonos, 19.6/9.5/0; el porcentaje de melodías con al menos un par repetido es 87/82.5/0 y aparece en el texto), y la comparación de cambios de dirección quedó explícita (2.1/6.5/13.1 frente a 1.8/4.4/7.4 de la versión anterior del generador).
+- Las limitaciones se enuncian en clave técnica (corpus de audio sintético, latencia del transporte no medida, duración fuera del puntaje, acceso REST de colecciones abierto, piano roll vs. pentagrama); se retiró la mejora "validar con docentes y comparar con ejercicios humanos" del listado de 5.2.5 para no mencionar temas del objetivo pendiente.
+
+**Capítulo VI (nuevo):** "Capítulo VI: Conclusiones y recomendaciones", antes de Referencias.
+
+- 6.1 Conclusiones: cinco conclusiones numeradas en estilo Freire —síntesis del artefacto (objetivo general, en clave de propósito, sin afirmar efectos pedagógicos) y una por objetivo de componente (generador, evaluador, transcripción, videojuego)—, enmarcadas en las actividades de evaluación y comunicación del DSRM (Peffers et al., 2008).
+- 6.2 Recomendaciones: solo técnicas (perfiles objetivo y métricas de diversidad en el generador; puntaje compuesto y duración de notas en el evaluador; ampliar la validación de la transcripción más allá del audio sintético y persistir parámetros de inferencia; transporte en tiempo real con medición de latencia, control de acceso REST por colección, pentagrama como alternativa, móvil, cronómetro opcional y almacenamiento de objetos para grabaciones).
+
+**Correcciones de referencias cruzadas en el capítulo IV (revisar con el tesista):** al dejar el capítulo V como capítulo de resultados técnicos, cuatro textos apuntaban a él como sede de la evaluación pedagógica y quedaban colgantes: Tabla 4, fila OE5 ("Capítulos III y V" → "Capítulo III"); 4.10.5 ("la evaluación pedagógica del capítulo V" → "prevista por el diseño experimental del capítulo III"); 4.10.7 ("La evaluación pedagógica corresponde al capítulo V…" → "no se deduce de las pruebas técnicas y se aborda con el diseño experimental del capítulo III"); 4.11 ("la efectividad pedagógica se evalúa en el capítulo V" → "no se infiere de estas pruebas"). No son cambios de contenido, solo de remisión.
+
+**Pendientes:**
+
+1. Revisión del tesista del capítulo V ampliado y del capítulo VI, incluidas las cuatro remisiones corregidas del capítulo IV.
+2. Si se quiere, añadir figuras al capítulo V (p. ej. el diagrama de nodos de la espectación o sparklines de ejemplo); la numeración continúa en la Figura 22.
+3. La discusión cita Pesek et al. (2020a), Kumar et al. (2026), Kim y Cozzarin (2023), Zhang et al. (2025) y Peffers et al. (2008), todas ya presentes en Referencias; no se agregaron fuentes nuevas.
