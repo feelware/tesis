@@ -6,6 +6,7 @@ import { buildTrendSeries, deriveHistoryInsights } from "@/lib/game/insights";
 import { Lobby } from "./Lobby";
 import { percent } from "./melody-view";
 import { Sparkline, SparklineLegend, trendSeriesOf } from "./Sparkline";
+import { useUrlState } from "./useUrlState";
 
 interface HomeProps {
   overview: MyOverview;
@@ -32,11 +33,13 @@ export const Home = ({
   const [classroomName, setClassroomName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [params, setParams] = useUrlState();
 
   const canTeach =
     overview.role === "professor" || overview.role === "admin";
   const canPlay = overview.role !== "professor";
   const historyInsights = deriveHistoryInsights(overview.games.slice().reverse());
+  const tab = params.get("tab") ?? "inicio";
 
   const respond = async (id: string, action: "accept" | "reject") => {
     setError(null);
@@ -81,6 +84,15 @@ export const Home = ({
       setBusy(false);
     }
   };
+
+  const tabButton = (id: string, label: string) => (
+    <button
+      className={`rounded px-3 py-1 text-sm ${tab === id ? "bg-indigo-600 font-medium text-white" : "border border-zinc-300 hover:bg-zinc-50"}`}
+      onClick={() => setParams({ tab: id })}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <div className="space-y-8">
@@ -198,38 +210,50 @@ export const Home = ({
       ) : null}
 
       {canPlay ? (
-        <>
-          <div className="space-y-3">
-            <h2 className="text-xl font-semibold">Mis partidas</h2>
-            {overview.games.length === 0 ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {tabButton("inicio", "Inicio")}
+            {tabButton("progreso", "Progreso")}
+            {tabButton("partidas", "Partidas")}
+          </div>
+          {tab === "inicio" ? <Lobby onEnter={onEnterRoom} /> : null}
+          {tab === "progreso" ? (
+            overview.games.length === 0 ? (
               <p className="text-sm text-zinc-500">
                 Aún no has jugado ninguna partida.
               </p>
             ) : (
-              <>
-                <div className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3">
-                  <div className="flex flex-wrap items-center gap-4">
-                    <span className="text-sm font-medium text-zinc-700">
-                      Progreso por partida
-                    </span>
-                    <Sparkline
-                      series={trendSeriesOf(
-                        buildTrendSeries(overview.games.slice().reverse()),
-                      )}
-                      width={180}
-                      height={36}
-                    />
-                    <SparklineLegend />
-                  </div>
-                  {historyInsights.length > 0 ? (
-                    <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
-                      {historyInsights.map((insight) => (
-                        <li key={insight}>{insight}</li>
-                      ))}
-                    </ul>
-                  ) : null}
+              <div className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3">
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="text-sm font-medium text-zinc-700">
+                    Progreso por partida
+                  </span>
+                  <Sparkline
+                    series={trendSeriesOf(
+                      buildTrendSeries(overview.games.slice().reverse()),
+                    )}
+                    width={180}
+                    height={36}
+                  />
+                  <SparklineLegend />
                 </div>
-                <table className="w-full border-collapse text-left text-sm">
+                {historyInsights.length > 0 ? (
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
+                    {historyInsights.map((insight) => (
+                      <li key={insight}>{insight}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            )
+          ) : null}
+          {tab === "partidas" ? (
+            overview.games.length === 0 ? (
+              <p className="text-sm text-zinc-500">
+                Aún no has jugado ninguna partida.
+              </p>
+            ) : (
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-zinc-300">
                     <th className="p-2">Fecha</th>
@@ -264,12 +288,10 @@ export const Home = ({
                     </tr>
                   ))}
                 </tbody>
-                </table>
-              </>
-            )}
-          </div>
-          <Lobby onEnter={onEnterRoom} />
-        </>
+              </table>
+            )
+          ) : null}
+        </div>
       ) : null}
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}

@@ -185,8 +185,10 @@ export const App = () => {
         <Home
           overview={overview}
           onEnterRoom={setRoomId}
-          onOpenClassroom={(id) => setParams({ classroom: id })}
-          onOpenSpectate={(id) => setParams({ spectate: id, view: "general" })}
+          onOpenClassroom={(id) => setParams({ classroom: id, tab: null })}
+          onOpenSpectate={(id) =>
+            setParams({ spectate: id, view: "general", tab: null })
+          }
           onRefresh={() => void loadOverview()}
         />
       ) : (
