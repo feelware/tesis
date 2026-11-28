@@ -31,13 +31,16 @@ const POLL_INTERVAL_MS = 1200;
 const COL_WIDTH = 150;
 const ROW_HEIGHT = 92;
 const NODE_PAD = 14;
+const MIN_EDGE_WIDTH = 1;
+const MAX_EDGE_WIDTH = 6;
+const DEFAULT_EDGE_WIDTH = 2;
 
 const hueFor = (strandIndex: number, total: number): number =>
   (strandIndex * 360) / Math.max(total, 1);
 
 const Sparkline = ({ notes }: { notes: NoteEvent[] }) => {
   const width = COL_WIDTH - NODE_PAD * 2 - 12;
-  const height = ROW_HEIGHT - NODE_PAD * 2 - 14;
+  const height = ROW_HEIGHT - NODE_PAD * 2 - 32;
   if (notes.length === 0) {
     return <svg width={width} height={height} />;
   }
@@ -98,7 +101,8 @@ const GeneralGraph = ({
       ? strandIndex
       : players.findIndex(
           (player) =>
-            player.userId === strands[strandIndex].messages[messageIndex].authorUserId,
+            player.userId ===
+            strands[strandIndex].messages[messageIndex].authorUserId,
         );
   strands.forEach((strand, strandIndex) => {
     strand.messages.forEach((message, messageIndex) => {
@@ -110,21 +114,36 @@ const GeneralGraph = ({
     });
   });
 
-  const edges: { x1: number; y1: number; x2: number; y2: number; hue: number }[] =
-    [];
+  const edges: {
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    hue: number;
+    width: number;
+  }[] = [];
   strands.forEach((strand, strandIndex) => {
-    for (let messageIndex = 0; messageIndex < strand.messages.length - 1; messageIndex += 1) {
+    for (
+      let messageIndex = 0;
+      messageIndex < strand.messages.length - 1;
+      messageIndex += 1
+    ) {
       const row1 = rowOf(strandIndex, messageIndex);
       const row2 = rowOf(strandIndex, messageIndex + 1);
       const col1 = strand.messages[messageIndex].roundNumber ?? 0;
       const col2 = strand.messages[messageIndex + 1].roundNumber ?? 0;
       if (row1 < 0 || row2 < 0) continue;
+      const overall = strand.messages[messageIndex + 1].evaluation?.overall;
       edges.push({
         x1: col1 * COL_WIDTH + COL_WIDTH / 2,
         y1: row1 * ROW_HEIGHT + ROW_HEIGHT / 2,
         x2: col2 * COL_WIDTH + COL_WIDTH / 2,
         y2: row2 * ROW_HEIGHT + ROW_HEIGHT / 2,
         hue: hueFor(strandIndex, strands.length),
+        width:
+          overall != null
+            ? MIN_EDGE_WIDTH + overall * (MAX_EDGE_WIDTH - MIN_EDGE_WIDTH)
+            : DEFAULT_EDGE_WIDTH,
       });
     }
   });
@@ -140,7 +159,7 @@ const GeneralGraph = ({
             style={{ height: ROW_HEIGHT }}
           >
             <button
-              className="text-right text-sm font-medium text-indigo-700 hover:underline"
+              className="font-medium text-indigo-700 text-sm text-right hover:underline"
               onClick={() => onSelectPlayer(player.userId)}
             >
               {player.name}
@@ -150,13 +169,13 @@ const GeneralGraph = ({
       </div>
       <div className="relative shrink-0">
         <div
-          className="flex text-xs text-zinc-500"
+          className="flex text-zinc-500 text-xs"
           style={{ height: 32, width: columnCount * COL_WIDTH }}
         >
           {Array.from({ length: columnCount }, (_, column) => (
             <div
               key={column}
-              className="flex items-center justify-center"
+              className="flex justify-center items-center"
               style={{ width: COL_WIDTH }}
             >
               {column === 0 ? "Sistema" : `Ronda ${column}`}
@@ -184,7 +203,7 @@ const GeneralGraph = ({
                 x2={edge.x2}
                 y2={edge.y2}
                 stroke={`hsl(${edge.hue}, 65%, 55%)`}
-                strokeWidth={2}
+                strokeWidth={edge.width}
                 opacity={0.7}
               />
             ))}
@@ -197,7 +216,7 @@ const GeneralGraph = ({
                 <button
                   key={`${rowIndex}-${column}`}
                   title={`${node.message.authorName} · ${messageLabel(node.message)}`}
-                  className="absolute flex flex-col items-center justify-center rounded-lg border-2 text-xs shadow-sm hover:shadow"
+                  className="absolute flex flex-col justify-center items-center shadow-sm hover:shadow border-2 rounded-lg text-xs"
                   style={{
                     left: column * COL_WIDTH + NODE_PAD,
                     top: rowIndex * ROW_HEIGHT + NODE_PAD,
@@ -255,7 +274,9 @@ export const SpectateView = ({
         const response = await fetch(`/api/rooms/${roomId}/spectate`, {
           credentials: "include",
         });
-        const body = (await response.json().catch(() => ({}))) as SpectateData & {
+        const body = (await response
+          .json()
+          .catch(() => ({}))) as SpectateData & {
           error?: string;
         };
         if (!response.ok) {
@@ -283,9 +304,9 @@ export const SpectateView = ({
   if (error && !data) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-red-600 text-sm">{error}</p>
         <button
-          className="rounded border border-zinc-300 px-3 py-1 text-sm"
+          className="px-3 py-1 border border-zinc-300 rounded text-sm"
           onClick={onBack}
         >
           ← Volver
@@ -294,7 +315,7 @@ export const SpectateView = ({
     );
   }
   if (!data) {
-    return <p className="text-sm text-zinc-500">Cargando partida…</p>;
+    return <p className="text-zinc-500 text-sm">Cargando partida…</p>;
   }
 
   const settings: GameSettings | null = data.room.settings;
@@ -344,18 +365,18 @@ export const SpectateView = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 className="text-2xl font-semibold">
+          <h2 className="font-semibold text-2xl">
             Espectación —{" "}
-            <code className="rounded bg-zinc-100 px-2 py-1">
+            <code className="bg-zinc-100 px-2 py-1 rounded">
               {data.room.code}
             </code>
           </h2>
-          <p className="text-sm text-zinc-500">Partida {statusLabel}</p>
+          <p className="text-zinc-500 text-sm">Partida {statusLabel}</p>
         </div>
         <button
-          className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50"
+          className="hover:bg-zinc-50 px-3 py-1 border border-zinc-300 rounded text-sm"
           onClick={onBack}
         >
           ← Volver
@@ -370,7 +391,7 @@ export const SpectateView = ({
 
       {view === "general" ? (
         data.strands.length === 0 ? (
-          <p className="text-sm text-zinc-500">
+          <p className="text-zinc-500 text-sm">
             La partida aún no ha generado melodías.
           </p>
         ) : (
@@ -402,20 +423,20 @@ export const SpectateView = ({
           </div>
           {data.strands[selectedMelody]?.messages.map((message, index) => (
             <div key={index} className="flex items-start gap-3">
-              <div className="w-28 shrink-0 pt-2 text-right">
+              <div className="pt-2 w-28 text-right shrink-0">
                 <p
                   className={`text-sm ${message.isSystem ? "font-semibold text-indigo-600" : "font-medium text-zinc-800"}`}
                 >
                   {message.authorName}
                 </p>
-                <p className="text-xs text-zinc-500">{messageLabel(message)}</p>
+                <p className="text-zinc-500 text-xs">{messageLabel(message)}</p>
                 {message.evaluation ? (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-zinc-500 text-xs">
                     General {percent(message.evaluation.overall)}
                   </p>
                 ) : null}
               </div>
-              <div className="flex-1 rounded-lg border border-zinc-200 bg-white p-3">
+              <div className="flex-1 bg-white p-3 border border-zinc-200 rounded-lg">
                 <MelodyPanel
                   notes={message.notes}
                   gridBeats={gridBeats}
@@ -443,31 +464,31 @@ export const SpectateView = ({
             ))}
           </div>
           {playerRounds.length === 0 ? (
-            <p className="text-sm text-zinc-500">
+            <p className="text-zinc-500 text-sm">
               {selectedPlayer.name} aún no ha completado rondas.
             </p>
           ) : (
             playerRounds.map((row) => (
               <div
                 key={row.roundNumber}
-                className="rounded-lg border border-zinc-200 bg-white p-4"
+                className="bg-white p-4 border border-zinc-200 rounded-lg"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium">
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <p className="font-medium text-sm">
                     Ronda {row.roundNumber} —{" "}
                     {row.activity ? ACTIVITY_LABEL[row.activity] : ""}
                   </p>
                   {row.evaluation ? (
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-zinc-500 text-xs">
                       Alturas {percent(row.evaluation.pitch.f1)} · Ritmo{" "}
                       {percent(row.evaluation.rhythm.f1)} · General{" "}
                       {percent(row.evaluation.overall)}
                     </p>
                   ) : null}
                 </div>
-                <div className="mt-3 grid gap-4 md:grid-cols-2">
+                <div className="gap-4 grid md:grid-cols-2 mt-3">
                   <div className="space-y-1">
-                    <p className="text-xs text-zinc-500">Recibió</p>
+                    <p className="text-zinc-500 text-xs">Recibió</p>
                     <MelodyPanel
                       notes={row.receivedNotes}
                       gridBeats={gridBeats}
@@ -476,7 +497,7 @@ export const SpectateView = ({
                     />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-xs text-zinc-500">Produjo</p>
+                    <p className="text-zinc-500 text-xs">Produjo</p>
                     <MelodyPanel
                       notes={row.producedNotes}
                       gridBeats={gridBeats}
