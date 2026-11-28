@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import type { MyOverview } from "@/lib/game/types";
-import { buildTrendSeries, deriveHistoryInsights } from "@/lib/game/insights";
+import { deriveHistoryInsights } from "@/lib/game/insights";
 import { Lobby } from "./Lobby";
 import { percent } from "./melody-view";
-import { Sparkline, SparklineLegend, trendSeriesOf } from "./Sparkline";
+import { ProgressChart } from "./ProgressChart";
 import { useUrlState } from "./useUrlState";
 
 interface HomeProps {
@@ -223,26 +223,19 @@ export const Home = ({
                 Aún no has jugado ninguna partida.
               </p>
             ) : (
-              <div className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3">
-                <div className="flex flex-wrap items-center gap-4">
-                  <span className="text-sm font-medium text-zinc-700">
-                    Progreso por partida
-                  </span>
-                  <Sparkline
-                    series={trendSeriesOf(
-                      buildTrendSeries(overview.games.slice().reverse()),
-                    )}
-                    width={180}
-                    height={36}
-                  />
-                  <SparklineLegend />
-                </div>
+              <div className="space-y-4">
+                <ProgressChart
+                  games={overview.games.slice().reverse()}
+                  onSelect={onEnterRoom}
+                />
                 {historyInsights.length > 0 ? (
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
-                    {historyInsights.map((insight) => (
-                      <li key={insight}>{insight}</li>
-                    ))}
-                  </ul>
+                  <div className="rounded-lg border border-zinc-200 bg-white p-3">
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
+                      {historyInsights.map((insight) => (
+                        <li key={insight}>{insight}</li>
+                      ))}
+                    </ul>
+                  </div>
                 ) : null}
               </div>
             )
