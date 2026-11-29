@@ -714,6 +714,10 @@ En el prototipo, la aplicación Next.js sirve la interfaz y las rutas de API; Pa
 
 La sincronización multijugador del prototipo se resuelve por sondeo (polling) de aproximadamente 1,2 s contra la base de datos a través de la API de Payload, sin proveedor externo. El backend es la autoridad del estado de la partida (sección 4.7.3); el sondeo solo distribuye cambios a los clientes, de modo que una recarga de página recupera el estado completo y un cliente desconectado no afecta a la partida. Esta es la alternativa más simple de integrar para la escala del prototipo y no exige cuentas ni claves de terceros. La versión completa puede sustituir el transporte por un servicio de publicación y suscripción con canales por sala y presencia, o por un servidor WebSocket propio, sin alterar las reglas de juego, que residen en el dominio y en los endpoints; el canal transportaría únicamente identificadores, estados y avisos de sincronización, mientras que las melodías, las respuestas y el audio se transfieren por la API o por almacenamiento de archivos.
 
+El prototipo se despliega como servicio público accesible por dominio, condición que las actividades de demostración y evaluación del DSRM (Peffers et al., 2008) presuponen al exigir que la solución construida se ponga a disposición de sus destinatarios. La aplicación y PostgreSQL se empaquetan como contenedores Docker: la imagen de producción compila Next.js y, en cada arranque, aplica las migraciones versionadas del esquema —incluida la creación inicial de las tablas, idempotente en arranques sucesivos— y después sirve la aplicación, de modo que el despliegue sobre una base vacía es reproducible y no exige pasos manuales. Las grabaciones de voz se persisten en un volumen nombrado, independiente del ciclo de vida de la imagen, y los secretos y credenciales se inyectan como variables de entorno.
+
+El único dato dependiente del dominio es la URL pública de la aplicación —en el prototipo, un subdominio del dominio personal del investigador—, que se fija en una variable de entorno y que Payload emplea como URL del servidor; el resto de la configuración es independiente del dominio, de modo que cambiar de dominio se reduce a cambiar ese valor. El servicio se publica únicamente en la interfaz local del servidor y un proxy inverso termina TLS bajo el dominio. HTTPS no es solo una medida de protección de la autenticación: los navegadores solo permiten capturar el micrófono en contextos seguros, de modo que la repentización no funciona sin él.
+
 === 4.2.5. Requisitos no funcionales
 
 Los requisitos no funcionales se tradujeron en decisiones concretas de arquitectura. La Tabla 7 resume los principales. Algunos mecanismos, como el control de acceso por rol o la retención de grabaciones, corresponden al diseño de la versión completa y se detallan en las secciones 4.8.4 y 4.8.5.
@@ -1102,7 +1106,7 @@ El flujo distingue entre errores de captura, de decodificación, de transcripci�
 
 === 4.6.6. Validación técnica
 
-El tracker se verificó con pruebas unitarias sobre audio sintético: secuencias de notas musicales distintas (altura y ataque correctos), notas repetidas separadas por ataques, robustez ante vibrato moderado y respeto del rango 75–1500 Hz, además de una prueba de latencia (unos 2 s de audio transcritos en menos de 0,2 s). El banco de 25 casos sintéticos con vibrato, ruido y transitorios de respiración se reporta en la sección 4.10.3. La validación con voz cantada real se especifica en la sección 4.10.5.
+El tracker se verificó con pruebas unitarias sobre audio sintético: secuencias de notas musicales distintas (altura y ataque correctos), notas repetidas separadas por ataques, robustez ante vibrato moderado y respeto del rango 75–1500 Hz, además de una prueba de latencia (unos 2 s de audio transcritos en menos de 0,2 s). El banco de 25 casos sintéticos con vibrato, ruido y transitorios de respiración se reporta en la sección 4.10.3. La validación con voz cantada real se especifica en la sección 4.10.5. La verificación humana se incorporó además al propio artefacto: la galería reproduce cada grabación junto a la melodía transcrita que produjo, de modo que una persona puede comparar el audio con su resultado simbólico y registrar el caso como impreciso (sección 4.9.6), lo que aporta evidencia situada y complementaria a las pruebas sintéticas.
 
 == 4.7. Mecánicas de juego y flujo de partida
 
@@ -1180,7 +1184,7 @@ Cierre de ronda por el anfitrión. Cuando hay rezagados que no terminan, el anfi
 
 === 4.8.1. Modelo conceptual
 
-El modelo implementado organiza los datos en seis colecciones de Payload. La Figura 10 muestra la cadena principal de una partida: una sala de juego contiene los envíos de sus rondas, cada envío referencia la melodía recibida, la respuesta del jugador y el resultado de su evaluación, y puede encadenarse con el envío del que deriva mediante `sourceSubmission`. Las entidades de usuario, salón de clase e invitación se mantienen separadas de la cadena de juego para que un docente consulte los resultados de sus estudiantes sin mezclarlos con los datos de las partidas; las grabaciones de voz se almacenan como archivos y los envíos las referencian.
+El modelo implementado organiza los datos en siete colecciones de Payload. La Figura 10 muestra la cadena principal de una partida: una sala de juego contiene los envíos de sus rondas, cada envío referencia la melodía recibida, la respuesta del jugador y el resultado de su evaluación, y puede encadenarse con el envío del que deriva mediante `sourceSubmission`. Las entidades de usuario, salón de clase e invitación se mantienen separadas de la cadena de juego para que un docente consulte los resultados de sus estudiantes sin mezclarlos con los datos de las partidas; las grabaciones de voz se almacenan como archivos y los envíos las referencian; y las marcas de imprecisión se registran en una colección propia que referencia la sala, el envío que motiva el reporte, su autor y la clase de imprecisión (sección 4.9.6).
 
 #block(breakable: false)[
 #leyenda([Figura], 10, [Cadena de datos de una partida])
@@ -1195,11 +1199,13 @@ El modelo implementado organiza los datos en seis colecciones de Payload. La Fig
   caja-c4(3.0, 0, [GameRooms #linebreak() id · code · host #linebreak() settings · participants[]]),
   caja-c4(3.0, 2.2, [Submissions #linebreak() room · roundNumber · player #linebreak() receivedMelody · response #linebreak() evaluation · sourceSubmission]),
   caja-c4(6.2, 3.4, [Media #linebreak() id · url]),
+  caja-c4(3.0, 4.4, [ImprecisionReports #linebreak() room · submission · kind #linebreak() author · explanation]),
   edge((0,0), (0,1.6), "->", label: [administra]),
   edge((0,1.6), (0,3.2), "->"),
   edge((0,0), (3.0,0), "->", label: [juega]),
   edge((3.0,0), (3.0,2.2), "->", label: [N envíos #linebreak() por ronda]),
   edge((3.0,2.2), (6.2,3.4), "->", label: [grabación]),
+  edge((3.0,2.2), (3.0,4.4), "->", label: [marcas de imprecisión]),
   edge((0,1.6), (3.0,2.2), "->", stroke: (dash: "dashed"), bend: 15deg, label: [consulta]),
 )
 ]
@@ -1207,7 +1213,7 @@ El modelo implementado organiza los datos en seis colecciones de Payload. La Fig
 
 === 4.8.2. Implementación en Payload
 
-El prototipo implementa seis colecciones: `Users`, `GameRooms`, `Submissions`, `Media`, `Classrooms` y `ClassroomInvitations`. La Tabla 15 describe sus campos principales. Cada envío es una fila por jugador y ronda, con la melodía recibida embebida como JSON autocontenido —incluye semilla y versión del generador—, lo que reduce el número de consultas al reconstruir la partida a costa de duplicar los datos de la melodía entre envíos. El resultado de la evaluación se embebe también como JSON, en su forma completa, con los pares emparejados y las notas omitidas y adicionales que alimentan el informe de errores.
+El prototipo implementa siete colecciones: `Users`, `GameRooms`, `Submissions`, `Media`, `Classrooms`, `ClassroomInvitations` e `ImprecisionReports`. La Tabla 15 describe sus campos principales. Cada envío es una fila por jugador y ronda, con la melodía recibida embebida como JSON autocontenido —incluye semilla y versión del generador—, lo que reduce el número de consultas al reconstruir la partida a costa de duplicar los datos de la melodía entre envíos. El resultado de la evaluación se embebe también como JSON, en su forma completa, con los pares emparejados y las notas omitidas y adicionales que alimentan el informe de errores.
 
 #block(breakable: false)[
 #leyenda([Tabla], 15, [Colecciones implementadas en Payload])
@@ -1221,6 +1227,7 @@ El prototipo implementa seis colecciones: `Users`, `GameRooms`, `Submissions`, `
     ([`Media`], [`url`], [Grabaciones de voz referenciadas desde los envíos.]),
     ([`Classrooms`], [`name`, `teacher`], [Salones de clase administrados por un docente.]),
     ([`ClassroomInvitations`], [`classroom`, `user`, `status`, `invitedBy`], [Pertenencia al salón por invitación aceptada; pendientes y rechazadas.]),
+    ([`ImprecisionReports`], [`room`, `submission`, `kind`, `author`, `explanation`], [Marca de imprecisión de una evaluación o de una transcripción, a una por usuario y objetivo, con explicación opcional.]),
   ),
 )]
 
@@ -1290,7 +1297,7 @@ La sala de espera concentra la configuración de la partida, con cinco controles
 
 === 4.9.4. Pantalla de dictado
 
-La pantalla de dictado reproduce la melodía y muestra un piano roll editable. El jugador coloca una nota por ataque; si coloca otra nota en el mismo ataque, la anterior se reemplaza, de modo que la respuesta es monofónica. La duración de cada nota se fija en un pulso y no es editable: la evaluación rítmica se basa en la ubicación de los ataques, no en la duración. Esta decisión simplifica la entrada y evita penalizar la notación de duraciones, que no forma parte del objetivo del ejercicio.
+La pantalla de dictado reproduce la melodía y muestra un piano roll editable. El jugador coloca una nota por ataque; si coloca otra nota en el mismo ataque, la anterior se reemplaza, de modo que la respuesta es monofónica. La duración se edita por arrastre: un clic coloca una nota de un pulso y, si el jugador mantiene pulsado y arrastra hacia la derecha, la nota se extiende por todas las celdas cubiertas por el arrastre, con una vista previa durante el gesto; un clic sobre una nota la elimina aunque ocupe varias celdas. La duración así introducida se conserva en la respuesta y, por tanto, en su reproducción y en el material que recibe el siguiente jugador, pero la evaluación rítmica sigue basándose en la ubicación de los ataques y no en la duración: notar duraciones no forma parte del objetivo del ejercicio, y su edición existe para que la melodía resultante sea plausible al escucharse.
 
 La rejilla de entrada depende de la dificultad: un pulso en dificultad baja, medio pulso en dificultad media y un sexto de pulso en dificultad alta. El jugador puede reproducir la melodía, detener la reproducción y borrar la respuesta antes de enviarla. Al enviar, la respuesta se registra en el servidor, que la evalúa al completarse la ronda; el jugador pasa entonces a la pantalla de espera, donde observa quién ha enviado su respuesta (Figura 14). Los resultados se muestran al final de la partida.
 
@@ -1300,9 +1307,13 @@ La pantalla de repentización muestra la melodía en un piano roll y habilita la
 
 === 4.9.6. Evaluación y resumen
 
-La evaluación se calcula en el servidor al completarse cada ronda, pero sus resultados se muestran únicamente al final de la partida (decisión de diseño): tras enviar, el jugador solo observa el estado de envío de los demás participantes, lo que evita que la retroalimentación interrumpa el flujo del juego. La galería final reúne los resultados en dos niveles. El primero es el recorrido de cada melodía: una diapositiva por melodía inicial con todas sus versiones encadenadas —la original del sistema y la producción de cada ronda, con su autor—, cada una con su piano roll de solo lectura, su reproducción MIDI y, cuando está habilitada, la grabación de voz correspondiente. El segundo es la diapositiva de resultados: la clasificación de la partida con las puntuaciones de alturas, ritmo y global de cada jugador, y la sección de participaciones propias, con la melodía recibida y la producida en cada ronda, acompañadas del informe de errores de la sección 4.5.6. Debajo, un bloque de pistas resume qué trabajar para la próxima partida (sección 4.9.7).
+La evaluación se calcula en el servidor al completarse cada ronda, pero sus resultados se muestran únicamente al final de la partida (decisión de diseño): tras enviar, el jugador solo observa el estado de envío de los demás participantes, lo que evita que la retroalimentación interrumpa el flujo del juego. La galería final reúne los resultados en dos niveles. El primero es el recorrido de cada melodía: una diapositiva por melodía inicial con todas sus versiones encadenadas —la original del sistema y la producción de cada ronda, con su autor—, cada una con su piano roll de solo lectura y con dos reproducciones independientes: la grabación de voz correspondiente, cuando está habilitada, y la melodía transcrita reproducida como MIDI. Disponer de ambas permite verificar humanamente la exactitud del transcriptor automático comparando directamente el audio interpretado con su resultado simbólico, sin salir de la propia galería. El segundo es la diapositiva de resultados: la clasificación de la partida con las puntuaciones de alturas, ritmo y global de cada jugador, y la sección de participaciones propias, con la melodía recibida y la producida en cada ronda, acompañadas del informe de errores de la sección 4.5.6. Debajo, un bloque de pistas resume qué trabajar para la próxima partida (sección 4.9.7).
 
 El informe de errores es textual y por dimensión —notas omitidas y adicionales con su posición, y desviación media de altura y de ataque—, de modo que la retroalimentación no depende del color; con él se mitiga la limitación de accesibilidad que planteaba el coloreado del piano roll en la versión individual.
+
+Junto a estos resultados, cada evaluación de similitud y cada transcripción automática pueden marcarse como imprecisas. Un enlace discreto —un ícono de bandera con texto atenuado— abre un diálogo de confirmación con explicación opcional y registra el reporte; al registrarlo, el enlace queda sustituido por la marca de lo ya reportado, y cada usuario solo puede reportar una misma evaluación o transcripción una sola vez. El reporte de una transcripción solo se ofrece donde se muestra la grabación que la originó, porque la verificación humana exige comparar el audio con la melodía transcrita. El estudiante puede reportar desde sus participaciones y el docente desde el detalle por melodía —todos los mensajes salvo el del sistema, que no tiene envío que reportar— y desde el detalle por jugador.
+
+Estos reportes no alteran la puntuación: su función es acumular evidencia sobre la exactitud del evaluador y del transcriptor mientras el artefacto se usa, lo que alimenta las actividades de demostración y evaluación del DSRM (Peffers et al., 2008), en las que se comprueba que la solución construida responde a los objetivos definidos para ella y se contrasta con los hallazgos que motivaron su diseño. La verificación automática —las métricas de similitud y las pruebas sintéticas del transcriptor— se complementa así con una verificación humana y situada, que es la que puede señalar los casos en que una puntuación alta o una transcripción plausible no corresponden a lo que un músico consideraría correcto.
 
 === 4.9.7. Vistas de historial, docentes y de espectación
 
@@ -1439,7 +1450,7 @@ A continuación se documentan las vistas implementadas con capturas del prototip
 
 === 4.10.1. Estrategia de pruebas
 
-Las pruebas se organizaron en cinco niveles: unitarias, de humo, de barrido de parámetros, de compilación y de navegador. La Tabla 16 resume el alcance de cada nivel. Las pruebas unitarias cubren el dominio musical, las reglas de juego y el feedback; las de humo cubren la transcripción y el flujo multijugador completo contra la API; el barrido cubre los parámetros de transcripción; la compilación verifica la integración de Next.js, Payload y TypeScript; y la prueba de navegador verifica el flujo de juego y las vistas docentes.
+Las pruebas se organizaron en cinco niveles: unitarias, de humo, de barrido de parámetros, de compilación y de navegador. La Tabla 16 resume el alcance de cada nivel. Las pruebas unitarias cubren el dominio musical, las reglas de juego, la edición de notas y el feedback; las de humo cubren la transcripción y el flujo multijugador completo contra la API; el barrido cubre los parámetros de transcripción; la compilación verifica la integración de Next.js, Payload y TypeScript; y la prueba de navegador verifica el flujo de juego y las vistas docentes.
 
 #block(breakable: false)[
 #leyenda([Tabla], 16, [Estrategia de pruebas])
@@ -1447,7 +1458,7 @@ Las pruebas se organizaron en cinco niveles: unitarias, de humo, de barrido de p
   columns: (3.6cm, 5.8cm, 6.5cm),
   header: ([*Nivel*], [*Alcance*], [*Herramienta y evidencia*]),
   rows: (
-    ([Unitarias], [Generador, evaluador, informe de errores, reglas de juego, feedback y parámetros de transcripción], [Vitest; 111 pruebas.]),
+    ([Unitarias], [Generador, evaluador, informe de errores, reglas de juego, edición de notas, feedback y parámetros de transcripción], [Vitest; 133 pruebas.]),
     ([Humo], [Transcripción de una sinusoide de 2 s y flujo multijugador contra la API (roles, salas, rondas, invitaciones, espectación, recuperación y abandono)], [Pruebas del tracker DSP y scripts de humo con 35 y 25 comprobaciones.]),
     ([Barrido], [25 casos sintéticos con ruido y vibrato], [`tune:transcription`; ajuste de parámetros.]),
     ([Compilación], [Build de producción de Next.js], [`next build`; sin errores.]),
@@ -1457,7 +1468,7 @@ Las pruebas se organizaron en cinco niveles: unitarias, de humo, de barrido de p
 
 === 4.10.2. Pruebas unitarias
 
-La Tabla 17 resume las 111 pruebas unitarias. El generador concentra 30 pruebas porque cada propiedad estructural se verifica sobre 25 semillas por nivel y su evaluación reproducible añade una prueba más; el evaluador concentra 21, incluyendo los casos límite de la Tabla 13; las reglas de juego —actividad por ronda, asignación encadenada con paso de largo de ausencias, transferencia de anfitrión, evaluación de respuestas, puntuación, ordenaciones y reconstrucción de cadenas— concentran 33; el informe de errores y el feedback del historial concentran 18; y la transcripción concentra 9, entre parámetros de inferencia y pruebas del tracker DSP.
+La Tabla 17 resume las 133 pruebas unitarias. El generador concentra 30 pruebas porque cada propiedad estructural se verifica sobre 25 semillas por nivel y su evaluación reproducible añade una prueba más; el evaluador concentra 21, incluyendo los casos límite de la Tabla 13; las reglas de juego —actividad por ronda, asignación encadenada con paso de largo de ausencias, transferencia de anfitrión, evaluación de respuestas, puntuación, ordenaciones, reconstrucción de cadenas y validación de los reportes de imprecisión— concentran 40; el informe de errores y el feedback del historial concentran 18; la edición de notas del piano roll concentra 15; y la transcripción concentra 9, entre parámetros de inferencia y pruebas del tracker DSP.
 
 #block(breakable: false)[
 #leyenda([Tabla], 17, [Resultados de las pruebas unitarias])
@@ -1467,10 +1478,11 @@ La Tabla 17 resume las 111 pruebas unitarias. El generador concentra 30 pruebas 
   rows: (
     ([Generador], [30], [Propiedades estructurales, modulación, reproducibilidad y evaluación reproducible del capítulo V.]),
     ([Evaluador], [21], [Emparejamiento, tolerancias y casos límite.]),
-    ([Reglas de juego], [33], [Rondas, asignación encadenada con ausencias, anfitrión, puntuación, ordenaciones y cadenas.]),
+    ([Reglas de juego], [40], [Rondas, asignación encadenada con ausencias, anfitrión, puntuación, ordenaciones, cadenas y reportes de imprecisión.]),
     ([Informe de errores y feedback], [18], [Localización de errores, tendencias y pistas de mejora.]),
+    ([Edición de notas], [15], [Cobertura y sustitución de notas, extensión por arrastre y fracciones de pulso.]),
     ([Transcripción], [9], [Parámetros de inferencia y tracker DSP.]),
-    ([Total], [111], [—]),
+    ([Total], [133], [—]),
   ),
 )]
 
@@ -1525,7 +1537,7 @@ El prototipo integra un generador procedural determinista, un evaluador de simil
 // Datos: generador 0.1.0 (200 semillas por dificultad, tempo 90, compás 4/4;
 // src/lib/music/generator-eval.test.ts); evaluador (21 pruebas unitarias;
 // src/lib/music/analyzer.test.ts); transcripción (banco sintético de 25 casos;
-// npm run tune:transcription) y videojuego (111 pruebas unitarias, humos de 35
+// npm run tune:transcription) y videojuego (133 pruebas unitarias, humos de 35
 // y 25 comprobaciones, build y navegador). Ver docs/context.md, sección 22.
 
 #import "@preview/cetz:0.5.2": canvas, draw
@@ -1829,7 +1841,7 @@ El cuarto objetivo específico propuso desarrollar un videojuego en línea que i
 
 *Intercambio de material y trazabilidad.* El objeto transferido es la producción simbólica final de la ronda anterior: en una ronda de dictado, el jugador escucha como MIDI la transcripción que otro jugador realizó; en una ronda de repentización, visualiza la transcripción que otro jugador produjo al cantar. Cada envío persiste el material recibido —autocontenido, con su semilla y la versión del generador—, su autor, el envío del que deriva y la evaluación embebida, de modo que la cadena completa de cada melodía se reconstruye sin datos derivados adicionales; la reconstrucción se verificó en la prueba de humo, que comprobó el encadenamiento de cada cadena.
 
-*Galería y retroalimentación.* La galería final presenta una diapositiva por melodía inicial con el viaje completo de sus versiones —la original del sistema y la producción de cada ronda, con su autor— y una diapositiva de resultados con la clasificación, las participaciones propias y el informe de errores. La galería se verificó con una partida de dos rondas con grabaciones de voz: cada mensaje de cadena lleva su autor y su evaluación, las grabaciones solo aparecen en los mensajes de repentización y solo cuando la configuración de la sala las habilita (`showRecordings`), y el informe de errores acompaña a cada participación. El informe de errores, las series de progreso del historial y las pistas de mejora se verifican con 18 pruebas unitarias —5 de informe de errores y 13 de tendencias y pistas— y se observan en las capturas de las Figuras 15, 16 y 19.
+*Galería y retroalimentación.* La galería final presenta una diapositiva por melodía inicial con el viaje completo de sus versiones —la original del sistema y la producción de cada ronda, con su autor— y una diapositiva de resultados con la clasificación, las participaciones propias y el informe de errores. La galería se verificó con una partida de dos rondas con grabaciones de voz: cada mensaje de cadena lleva su autor y su evaluación, las grabaciones solo aparecen en los mensajes de repentización y solo cuando la configuración de la sala las habilita (`showRecordings`), y el informe de errores acompaña a cada participación. Cada mensaje ofrece además las dos reproducciones de forma independiente —la grabación de voz y la melodía transcrita reproducida como MIDI—, lo que permite verificar la transcripción automática por comparación directa, y tanto la evaluación como la transcripción pueden marcarse como imprecisas mediante un reporte con explicación opcional, a uno por usuario y objetivo. La edición de duraciones por arrastre, la reproducción de la transcripción y el registro de reportes se verifican con 22 pruebas unitarias —15 de edición de notas y 7 de validación de reportes— además de la compilación de producción. El informe de errores, las series de progreso del historial y las pistas de mejora se verifican con 18 pruebas unitarias —5 de informe de errores y 13 de tendencias y pistas— y se observan en las capturas de las Figuras 15, 16 y 19.
 
 *Módulo docente y recuperación.* El módulo docente implementa salones de clase, invitaciones por correo con aceptar, rechazar y re-invitar, consulta de resultados por estudiante con orden por métricas y espectación de partidas en vivo y terminadas con tres sub-vistas: intercambio de melodías entre jugadores, detalle por melodía y detalle por jugador. La autorización por rol se verificó: el estudiante no accede a la espectación ni al detalle de salones ajenos, el docente no puede jugar, la auto-promoción de rol se rechaza y el rol no es legible para los estudiantes. Las reglas de recuperación y abandono (sección 4.7.5) se verificaron con una segunda prueba de humo de 25 comprobaciones: retirada con paso de largo del material al sucesor, avance de la ronda solo con jugadores activos, ausencias excluidas del promedio y marcadas como tales, cierre manual de la ronda por el anfitrión con rechazo del cierre ajeno, cierre anticipado con menos de dos jugadores activos, transferencia del anfitrión y reingreso por código.
 
@@ -1841,7 +1853,7 @@ El cuarto objetivo específico propuso desarrollar un videojuego en línea que i
   inset: (x: 4pt, y: 5pt),
   header: ([*Verificación*], [*Alcance*], [*Resultado*]),
   rows: (
-    ([Pruebas unitarias], [Dominio musical, reglas de juego, informe de errores, feedback y transcripción], [111 pruebas, sin fallos]),
+    ([Pruebas unitarias], [Dominio musical, reglas de juego, edición de notas, informe de errores, feedback y transcripción], [133 pruebas, sin fallos]),
     ([Humo de la API (juego y docente)], [Roles, salas, rondas encadenadas, invitaciones, espectación y galería], [35 comprobaciones, sin fallos]),
     ([Humo de la API (recuperación)], [Retirada, ausencias, cierre de ronda, anfitrión y reingreso], [25 comprobaciones, sin fallos]),
     ([Compilación de producción], [Next.js, Payload y TypeScript], [Sin errores]),
@@ -1864,7 +1876,7 @@ En síntesis, los objetivos que orientaron la construcción de los componentes d
     ([Generador procedural], [600 melodías (200 por nivel)], [100 % de cumplimiento de restricciones; reproducible; tiempo medio de generación inferior a 1 ms], [`generator-eval.test.ts`]),
     ([Evaluador de similitud], [21 casos controlados], [$F_1$ separado por dimensión, emparejamiento uno a uno y tolerancias por tipo de ejercicio], [`analyzer.test.ts`]),
     ([Transcripción automática], [Banco sintético de 25 casos y 9 pruebas], [Precisión 0.98 con el rango acotado; unos 2 s de audio en menos de 0.2 s, sin modelo preentrenado], [`tune:transcription`; `dsp-tracker.test.ts`]),
-    ([Videojuego multijugador], [111 unitarias, humos de 35 y 25, compilación y navegador], [Intercambio encadenado verificado de extremo a extremo, con galería, retroalimentación y módulo docente], [Humos de la API; Figuras 12–19]),
+    ([Videojuego multijugador], [133 unitarias, humos de 35 y 25, compilación y navegador], [Intercambio encadenado verificado de extremo a extremo, con galería, retroalimentación y módulo docente], [Humos de la API; Figuras 12–19]),
   ),
 )]
 
