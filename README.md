@@ -33,6 +33,54 @@ docker compose -f compose.yaml -f compose.dev.yaml up --build
 
 El admin de Payload queda en `http://localhost:3000/admin`.
 
+## Despliegue (producción)
+
+Se hace con el `Dockerfile` de producción y `compose.yaml` solo, en un servidor
+con Docker:
+
+```bash
+cp .env.example .env   # ver variables abajo
+docker compose up --build -d
+```
+
+Variables de `.env`:
+
+- `NEXT_PUBLIC_SITE_URL`: el dominio público, p. ej.
+  `https://tesis.stevan.digital`. **Es la única variable que cambia al mover de
+  dominio.**
+- `PAYLOAD_SECRET` y `POSTGRES_PASSWORD` (obligatoria; compose falla sin ella).
+- `NODE_ENV=production`.
+- `DATABASE_URL` no hace falta: `compose.yaml` la construye contra el contenedor
+  de Postgres.
+
+Al arrancar, `payload migrate` crea el esquema en una base limpia (las
+migraciones viven en `src/migrations/` y no se repiten en los arranques
+siguientes) y después `next start` sirve la aplicación en el puerto 3000, que
+compose publica únicamente en `127.0.0.1`. Las grabaciones de voz se guardan en
+el volumen `media_data`, que sobrevive a `docker compose down` (pero no a
+`down -v`).
+
+La primera cuenta de administrador se crea con:
+
+```bash
+docker compose exec app npm run create:admin
+```
+
+### HTTPS obligatorio
+
+El micrófono de la repentización solo funciona en contextos seguros, así que el
+dominio debe servirse por HTTPS. Con [Caddy](https://caddyserver.com) como proxy
+inverso en el mismo servidor basta con:
+
+```
+tesis.stevan.digital {
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+Caddy obtiene y renueva el certificado solo. La alternativa es publicar el puerto
+3000 y terminar TLS en nginx/Traefik.
+
 ## Prueba con dos usuarios
 
 1. Abrir `http://localhost:3000` en dos navegadores distintos.

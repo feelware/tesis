@@ -1,10 +1,17 @@
 services:
   app:
     image: tesis-app:local
+    build:
+      context: .
+      dockerfile: Dockerfile
     env_file:
       - .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-tesis}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:-tesis}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - media_data:/app/media
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,6 +38,7 @@ services:
 
 volumes:
   postgres_data:
+  media_data:
 
 networks:
   app:

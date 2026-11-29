@@ -12,6 +12,7 @@ const isProduction = process.env.NODE_ENV === "production";
 
 export default buildConfig({
   collections,
+  serverURL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL },
     push: !isProduction,

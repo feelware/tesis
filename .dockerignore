@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+media
+docs
+coverage
+tsconfig.tsbuildinfo
+Dockerfile*
+compose*.yaml
+README.md
