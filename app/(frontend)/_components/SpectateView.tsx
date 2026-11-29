@@ -6,6 +6,7 @@ import type {
   GalleryMessage,
   GalleryStrand,
   GameSettings,
+  ImprecisionKind,
   SpectateData,
 } from "@/lib/game/types";
 import {
@@ -18,6 +19,7 @@ import {
   stopMelodyMidi,
 } from "./melody-view";
 import { ErrorBreakdown } from "./ErrorBreakdown";
+import { ReportImprecision } from "./ReportImprecision";
 
 interface SpectateViewProps {
   roomId: string;
@@ -252,6 +254,8 @@ interface PlayerRoundRow {
   recordingUrl: string | null;
   evaluation: GalleryMessage["evaluation"];
   errorReport: GalleryMessage["errorReport"];
+  submissionId: string;
+  myReports: ImprecisionKind[];
 }
 
 export const SpectateView = ({
@@ -334,6 +338,7 @@ export const SpectateView = ({
     for (let index = 1; index < strand.messages.length; index += 1) {
       const message = strand.messages[index];
       if (message.authorUserId !== selectedPlayer?.userId) continue;
+      if (message.submissionId === null) continue;
       playerRounds.push({
         roundNumber: message.roundNumber ?? 0,
         activity: message.activity,
@@ -342,6 +347,8 @@ export const SpectateView = ({
         recordingUrl: message.recordingUrl,
         evaluation: message.evaluation,
         errorReport: message.errorReport,
+        submissionId: message.submissionId,
+        myReports: message.myReports,
       });
     }
   }
@@ -368,7 +375,7 @@ export const SpectateView = ({
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 className="font-semibold text-2xl">
-            Espectación —{" "}
+            Espectación ·{" "}
             <code className="bg-zinc-100 px-2 py-1 rounded">
               {data.room.code}
             </code>
@@ -444,6 +451,26 @@ export const SpectateView = ({
                   onPlay={() => playMelodyMidi(message.notes, tempoBpm)}
                   onStop={stopMelodyMidi}
                 />
+                {message.submissionId ? (
+                  <div className="flex flex-wrap gap-4 mt-3">
+                    <ReportImprecision
+                      roomId={roomId}
+                      submissionId={message.submissionId}
+                      kind="evaluation"
+                      alreadyReported={message.myReports.includes("evaluation")}
+                    />
+                    {message.recordingUrl ? (
+                      <ReportImprecision
+                        roomId={roomId}
+                        submissionId={message.submissionId}
+                        kind="transcription"
+                        alreadyReported={message.myReports.includes(
+                          "transcription",
+                        )}
+                      />
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </div>
           ))}
@@ -475,7 +502,7 @@ export const SpectateView = ({
               >
                 <div className="flex flex-wrap justify-between items-center gap-2">
                   <p className="font-medium text-sm">
-                    Ronda {row.roundNumber} —{" "}
+                    Ronda {row.roundNumber} ·{" "}
                     {row.activity ? ACTIVITY_LABEL[row.activity] : ""}
                   </p>
                   {row.evaluation ? (
@@ -508,6 +535,22 @@ export const SpectateView = ({
                   </div>
                 </div>
                 <ErrorBreakdown report={row.errorReport} />
+                <div className="flex flex-wrap gap-4 mt-3">
+                  <ReportImprecision
+                    roomId={roomId}
+                    submissionId={row.submissionId}
+                    kind="evaluation"
+                    alreadyReported={row.myReports.includes("evaluation")}
+                  />
+                  {row.recordingUrl ? (
+                    <ReportImprecision
+                      roomId={roomId}
+                      submissionId={row.submissionId}
+                      kind="transcription"
+                      alreadyReported={row.myReports.includes("transcription")}
+                    />
+                  ) : null}
+                </div>
               </div>
             ))
           )}

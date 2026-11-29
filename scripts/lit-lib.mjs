@@ -39,7 +39,7 @@ export const loadEnv = (path = ".env") => {
 
 const findNextDelimiter = (text, from) => {
   let next = -1;
-  // Ojo: no buscar "\r" — si el archivo usa LF, cada indexOf("\r") recorrería
+  // Ojo: no buscar "\r" · si el archivo usa LF, cada indexOf("\r") recorrería
   // hasta el final del texto y el parseo se volvería cuadrático. El "\r" final
   // de los finales CRLF se limpia al vaciar el campo.
   for (const char of [",", "\n", '"']) {
@@ -49,7 +49,8 @@ const findNextDelimiter = (text, from) => {
   return next === -1 ? text.length : next;
 };
 
-const stripTrailingCr = (field) => (field.endsWith("\r") ? field.slice(0, -1) : field);
+const stripTrailingCr = (field) =>
+  field.endsWith("\r") ? field.slice(0, -1) : field;
 
 export const parseCsv = (text) => {
   const rows = [];
@@ -112,7 +113,9 @@ export const csvToObjects = (text) => {
     .slice(1)
     .filter((row) => row.some((cell) => cell.trim().length > 0))
     .map((row) =>
-      Object.fromEntries(header.map((column, index) => [column, row[index] ?? ""])),
+      Object.fromEntries(
+        header.map((column, index) => [column, row[index] ?? ""]),
+      ),
     );
 };
 
@@ -124,7 +127,13 @@ const quoteCell = (value) => {
 export const writeCsv = (path, columns, rows) => {
   mkdirSync(dirname(path), { recursive: true });
   const lines = [columns, ...rows].map((row) =>
-    columns.map((column) => quoteCell(Array.isArray(row) ? row[columns.indexOf(column)] : row[column])).join(","),
+    columns
+      .map((column) =>
+        quoteCell(
+          Array.isArray(row) ? row[columns.indexOf(column)] : row[column],
+        ),
+      )
+      .join(","),
   );
   writeFileSync(path, `${lines.join("\n")}\n`, "utf8");
 };
@@ -150,9 +159,7 @@ export const normalizeTitle = (raw) =>
     .trim();
 
 export const rowKey = (row) =>
-  row.doi
-    ? `doi:${row.doi}`
-    : `title:${normalizeTitle(row.title)}|${row.year}`;
+  row.doi ? `doi:${row.doi}` : `title:${normalizeTitle(row.title)}|${row.year}`;
 
 export const parseYear = (raw) => {
   const match = String(raw ?? "").match(/(19|20)\d{2}/);
@@ -172,13 +179,17 @@ export const dedupeRows = (rows) => {
         ...row,
         sources: new Set([row.source]),
         query_ids: new Set([row.query_id]),
-        phrases: new Set(row.matched_phrases ? row.matched_phrases.split("; ") : []),
+        phrases: new Set(
+          row.matched_phrases ? row.matched_phrases.split("; ") : [],
+        ),
       });
       continue;
     }
     existing.sources.add(row.source);
     existing.query_ids.add(row.query_id);
-    for (const phrase of row.matched_phrases ? row.matched_phrases.split("; ") : []) {
+    for (const phrase of row.matched_phrases
+      ? row.matched_phrases.split("; ")
+      : []) {
       existing.phrases.add(phrase);
     }
     if (!existing.abstract && row.abstract) existing.abstract = row.abstract;
@@ -201,7 +212,10 @@ export const dedupeRows = (rows) => {
 // Pide JSON y, ante 429 o 5xx, espera y vuelve a intentar sin límite de intentos.
 // Para cuotas diarias (la API responde 429 durante horas) el reintento queda
 // activo hasta que la cuota se libere; se informa cada espera.
-export const fetchJsonUntilAvailable = async (url, { headers = {}, waitMs = 60000 } = {}) => {
+export const fetchJsonUntilAvailable = async (
+  url,
+  { headers = {}, waitMs = 60000 } = {},
+) => {
   for (;;) {
     const response = await fetch(url, { headers });
     if (response.ok) return response.json();
@@ -209,13 +223,21 @@ export const fetchJsonUntilAvailable = async (url, { headers = {}, waitMs = 6000
       throw new Error(`HTTP ${response.status}: ${url}`);
     }
     const retryAfter = Number(response.headers.get("retry-after"));
-    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : waitMs;
-    console.log(`  HTTP ${response.status}; espero ${Math.round(wait / 1000)} s y reintento`);
+    const wait =
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter * 1000
+        : waitMs;
+    console.log(
+      `  HTTP ${response.status}; espero ${Math.round(wait / 1000)} s y reintento`,
+    );
     await sleep(wait);
   }
 };
 
-export const fetchWithRetry = async (url, { headers = {}, tries = 4, timeoutMs = 60000 } = {}) => {
+export const fetchWithRetry = async (
+  url,
+  { headers = {}, tries = 4, timeoutMs = 60000 } = {},
+) => {
   let lastError;
   for (let attempt = 1; attempt <= tries; attempt += 1) {
     const controller = new AbortController();
@@ -228,7 +250,8 @@ export const fetchWithRetry = async (url, { headers = {}, tries = 4, timeoutMs =
       throw error;
     } catch (error) {
       lastError = error;
-      const retryable = !error.status || error.status === 429 || error.status >= 500;
+      const retryable =
+        !error.status || error.status === 429 || error.status >= 500;
       if (!retryable || attempt === tries) throw error;
     } finally {
       clearTimeout(timer);

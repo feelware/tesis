@@ -17,6 +17,7 @@ export {
 } from "./melody";
 export type { DifficultyRules, GenerateMelodyParams } from "./generator";
 export { DIFFICULTY_RULES, GENERATOR_VERSION, generateMelody } from "./generator";
+export { noteCoversBeat, placeNoteAt, toggleNoteAt } from "./notes";
 export type {
   EvaluationResult,
   EvaluationTolerances,

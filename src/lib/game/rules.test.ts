@@ -10,10 +10,12 @@ import {
   melodyFromResponse,
   nextHostUserId,
   parseGameSettings,
+  parseImprecisionReport,
   parseResponseNotes,
   scoreAverages,
   sortScores,
   sourceIndexFor,
+  type StrandSubmission,
 } from "./rules";
 
 const note = (
@@ -343,7 +345,7 @@ describe("assembleStrands", () => {
     authorName: string,
     responseNotes: NoteEvent[],
     recordingUrl: string | null = null,
-  ) => ({
+  ): StrandSubmission => ({
     id,
     sourceSubmissionId,
     roundNumber,
@@ -355,6 +357,7 @@ describe("assembleStrands", () => {
     responseNotes,
     recordingUrl,
     evaluation: null,
+    myReports: [],
   });
 
   it("arma una cadena por melodía inicial con N+1 mensajes", () => {
@@ -410,6 +413,19 @@ describe("assembleStrands", () => {
     expect(report?.pitch.missed).toEqual([{ position: 2, midiPitch: 62 }]);
     expect(report?.pitch.extra).toEqual([{ position: 2, midiPitch: 71 }]);
     expect(report?.rhythm.missed).toEqual([]);
+  });
+
+  it("arrastra los reportes ya emitidos por quien los consulta", () => {
+    const strands = assembleStrands([
+      {
+        ...submission("s1", null, 1, "Ana", [note(61, 0)]),
+        myReports: ["evaluation"],
+      },
+    ]);
+    expect(strands[0].messages[0].submissionId).toBeNull();
+    expect(strands[0].messages[0].myReports).toEqual([]);
+    expect(strands[0].messages[1].submissionId).toBe("s1");
+    expect(strands[0].messages[1].myReports).toEqual(["evaluation"]);
   });
 });
 
@@ -510,5 +526,72 @@ describe("computeLeaderboard", () => {
       { userId: "a", name: "Ana", rounds: [] },
     ]);
     expect(leaderboard[0].overall).toBe(0);
+  });
+});
+
+describe("parseImprecisionReport", () => {
+  it("acepta un reporte con explicación opcional", () => {
+    expect(
+      parseImprecisionReport({ submissionId: 7, kind: "evaluation" }),
+    ).toEqual({ submissionId: 7, kind: "evaluation", explanation: null });
+    expect(
+      parseImprecisionReport({
+        submissionId: "7",
+        kind: "transcription",
+        explanation: "  la nota final suena desafinada  ",
+      }),
+    ).toEqual({
+      submissionId: 7,
+      kind: "transcription",
+      explanation: "la nota final suena desafinada",
+    });
+  });
+
+  it("trata como sin explicación el texto vacío", () => {
+    expect(
+      parseImprecisionReport({
+        submissionId: 1,
+        kind: "evaluation",
+        explanation: "   ",
+      }),
+    ).toEqual({ submissionId: 1, kind: "evaluation", explanation: null });
+  });
+
+  it("rechaza un envío que no sea un id positivo", () => {
+    expect(() =>
+      parseImprecisionReport({ submissionId: 0, kind: "evaluation" }),
+    ).toThrow(/envío reportado/);
+    expect(() =>
+      parseImprecisionReport({ submissionId: "s1", kind: "evaluation" }),
+    ).toThrow(/envío reportado/);
+    expect(() => parseImprecisionReport({ kind: "evaluation" })).toThrow(
+      /envío reportado/,
+    );
+  });
+
+  it("rechaza un tipo de reporte desconocido", () => {
+    expect(() =>
+      parseImprecisionReport({ submissionId: 1, kind: "pitch" }),
+    ).toThrow(/evaluation o transcription/);
+  });
+
+  it("rechaza una explicación que no sea texto", () => {
+    expect(() =>
+      parseImprecisionReport({
+        submissionId: 1,
+        kind: "evaluation",
+        explanation: 12,
+      }),
+    ).toThrow(/explicación/);
+  });
+
+  it("rechaza las explicaciones demasiado largas", () => {
+    expect(() =>
+      parseImprecisionReport({
+        submissionId: 1,
+        kind: "evaluation",
+        explanation: "a".repeat(2001),
+      }),
+    ).toThrow(/2000/);
   });
 });

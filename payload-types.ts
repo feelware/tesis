@@ -73,6 +73,7 @@ export interface Config {
     media: Media;
     classrooms: Classroom;
     'classroom-invitations': ClassroomInvitation;
+    'imprecision-reports': ImprecisionReport;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     classrooms: ClassroomsSelect<false> | ClassroomsSelect<true>;
     'classroom-invitations': ClassroomInvitationsSelect<false> | ClassroomInvitationsSelect<true>;
+    'imprecision-reports': ImprecisionReportsSelect<false> | ImprecisionReportsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -271,6 +273,20 @@ export interface ClassroomInvitation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imprecision-reports".
+ */
+export interface ImprecisionReport {
+  id: number;
+  room: number | GameRoom;
+  submission: number | Submission;
+  kind: 'evaluation' | 'transcription';
+  author: number | User;
+  explanation?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -316,6 +332,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'classroom-invitations';
         value: number | ClassroomInvitation;
+      } | null)
+    | ({
+        relationTo: 'imprecision-reports';
+        value: number | ImprecisionReport;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -470,6 +490,19 @@ export interface ClassroomInvitationsSelect<T extends boolean = true> {
   user?: T;
   status?: T;
   invitedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imprecision-reports_select".
+ */
+export interface ImprecisionReportsSelect<T extends boolean = true> {
+  room?: T;
+  submission?: T;
+  kind?: T;
+  author?: T;
+  explanation?: T;
   updatedAt?: T;
   createdAt?: T;
 }

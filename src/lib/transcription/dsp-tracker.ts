@@ -17,8 +17,8 @@ export interface DspParams {
   frameSize: number; // muestras por frame para YIN (>= 2 periodos de minFreq)
   hopSize: number; // salto entre frames
   yinThreshold: number; // umbral absoluto de YIN (voiced si d'(tau) < umbral)
-  minFreq: number; // Hz — límite inferior de búsqueda (registro cantado)
-  maxFreq: number; // Hz — límite superior de búsqueda
+  minFreq: number; // Hz · límite inferior de búsqueda (registro cantado)
+  maxFreq: number; // Hz · límite superior de búsqueda
   onsetSensitivity: number; // nº de desviaciones estándar sobre la media del flujo espectral
   minOnsetGapMs: number; // separación mínima entre onsets
   minNoteLenMs: number; // duración mínima de una nota
@@ -203,7 +203,10 @@ export const trackMonophonic = (
 ): BasicNoteTime[] => {
   const hop = params.hopSize;
   const frameDur = hop / sampleRate;
-  const maxGapFrames = Math.max(1, Math.round(params.maxGapMs / (frameDur * 1000)));
+  const maxGapFrames = Math.max(
+    1,
+    Math.round(params.maxGapMs / (frameDur * 1000)),
+  );
   const onsets = spectralFluxOnsets(audio, sampleRate, params);
 
   // Pitch por frame (YIN) + cuantización a semitono.
@@ -252,8 +255,14 @@ export const trackMonophonic = (
     const durationSeconds = endTimeSeconds - startTimeSeconds;
     if (durationSeconds * 1000 >= params.minNoteLenMs) {
       let peak = 0;
-      for (let f = segStart; f <= endFrame; f += 1) peak = Math.max(peak, rms[f]);
-      notes.push({ startTimeSeconds, durationSeconds, pitchMidi, amplitude: peak });
+      for (let f = segStart; f <= endFrame; f += 1)
+        peak = Math.max(peak, rms[f]);
+      notes.push({
+        startTimeSeconds,
+        durationSeconds,
+        pitchMidi,
+        amplitude: peak,
+      });
     }
   };
 

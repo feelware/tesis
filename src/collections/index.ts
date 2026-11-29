@@ -5,6 +5,7 @@ import { Submissions } from "@/collections/Submissions";
 import { Media } from "@/collections/Media";
 import { Classrooms } from "@/collections/Classrooms";
 import { ClassroomInvitations } from "@/collections/ClassroomInvitations";
+import { ImprecisionReports } from "@/collections/ImprecisionReports";
 
 const collections: CollectionConfig[] = [
   Users,
@@ -13,6 +14,7 @@ const collections: CollectionConfig[] = [
   Media,
   Classrooms,
   ClassroomInvitations,
+  ImprecisionReports,
 ];
 
 export default collections;

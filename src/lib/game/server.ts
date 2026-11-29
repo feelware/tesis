@@ -13,7 +13,9 @@ import {
   evaluateResponse,
   nextHostUserId,
   parseGameSettings,
+  parseImprecisionReport,
   parseResponseNotes,
+  type ImprecisionReportInput,
   type StrandSubmission,
 } from "./rules";
 import type {
@@ -21,6 +23,7 @@ import type {
   GalleryData,
   GameSettings,
   GalleryStrand,
+  ImprecisionKind,
   LeaderboardEntry,
   LeaderboardRound,
   MyRoundRow,
@@ -736,6 +739,7 @@ const loadStrandSubmissions = async (
   payload: Payload,
   room: GameRoom,
   settings: GameSettings | null,
+  viewerId: number,
 ): Promise<{
   strandSubmissions: StrandSubmission[];
   names: Map<number, string>;
@@ -775,6 +779,22 @@ const loadStrandSubmissions = async (
     if (doc.activity !== "sight_singing" || !doc.recording) return null;
     return urlByMediaId.get(idOf(doc.recording)) ?? null;
   };
+  const reports = await payload.find({
+    collection: "imprecision-reports",
+    where: {
+      room: { equals: room.id },
+      author: { equals: viewerId },
+    },
+    pagination: false,
+    depth: 0,
+  });
+  const myReportsBySubmission = new Map<string, ImprecisionKind[]>();
+  for (const report of reports.docs) {
+    const key = String(idOf(report.submission));
+    const kinds = myReportsBySubmission.get(key) ?? [];
+    kinds.push(report.kind);
+    myReportsBySubmission.set(key, kinds);
+  }
   const playerOrder = new Map(
     participants.map((item, index) => [idOf(item.user), index]),
   );
@@ -800,6 +820,7 @@ const loadStrandSubmissions = async (
           doc.status === "done" ? ((doc.response ?? []) as NoteEvent[]) : null,
         recordingUrl: recordingUrlFor(doc),
         evaluation: (doc.evaluation ?? null) as SubmissionInfo["evaluation"],
+        myReports: myReportsBySubmission.get(String(doc.id)) ?? [],
       };
     })
     .sort(
@@ -832,6 +853,7 @@ export const readGallery = async (
     payload,
     room,
     settings,
+    Number(user.id),
   );
   const strands = assembleStrands(strandSubmissions);
   const myRounds: MyRoundRow[] = strandSubmissions
@@ -843,6 +865,8 @@ export const readGallery = async (
       producedNotes: item.responseNotes ?? [],
       recordingUrl: item.recordingUrl,
       evaluation: item.evaluation,
+      submissionId: item.id,
+      myReports: item.myReports,
       errorReport:
         item.evaluation === null || item.responseNotes === null
           ? null
@@ -873,6 +897,7 @@ export const readSpectate = async (
     payload,
     room,
     settings,
+    Number(user.id),
   );
   const strands: GalleryStrand[] = assembleStrands(strandSubmissions);
   return {
@@ -893,4 +918,75 @@ export const readSpectate = async (
     }),
     strands,
   };
+};
+
+export const createImprecisionReport = async (
+  payload: Payload,
+  user: User,
+  roomId: string,
+  body: Record<string, unknown>,
+): Promise<{ created: boolean }> => {
+  let input: ImprecisionReportInput;
+  try {
+    input = parseImprecisionReport(body);
+  } catch (error) {
+    throw new HttpError(
+      400,
+      error instanceof Error ? error.message : "el reporte no es válido",
+    );
+  }
+  const { submissionId, kind, explanation } = input;
+  const room = await findRoom(payload, roomId);
+  const isParticipant = (room.participants ?? []).some(
+    (item) => idOf(item.user) === Number(user.id),
+  );
+  if (!isParticipant && !isAdmin(user) && !isProfessor(user)) {
+    throw new HttpError(403, "no participas en esta sala");
+  }
+  let submission: Submission;
+  try {
+    submission = await payload.findByID({
+      collection: "submissions",
+      id: submissionId,
+      depth: 0,
+    });
+  } catch {
+    throw new HttpError(400, "el envío reportado no existe");
+  }
+  if (idOf(submission.room) !== Number(room.id)) {
+    throw new HttpError(400, "ese envío no pertenece a esta partida");
+  }
+  if (submission.status !== "done") {
+    throw new HttpError(400, "ese envío aún no tiene resultados que reportar");
+  }
+  if (kind === "evaluation" && !submission.evaluation) {
+    throw new HttpError(400, "ese envío no tiene evaluación de similitud");
+  }
+  if (kind === "transcription" && !submission.recording) {
+    throw new HttpError(400, "ese envío no tiene interpretación grabada");
+  }
+  const existing = await payload.find({
+    collection: "imprecision-reports",
+    where: {
+      submission: { equals: submissionId },
+      author: { equals: user.id },
+      kind: { equals: kind },
+    },
+    limit: 1,
+    depth: 0,
+  });
+  if (existing.docs.length > 0) {
+    throw new HttpError(400, "ya reportaste esa imprecisión");
+  }
+  await payload.create({
+    collection: "imprecision-reports",
+    data: {
+      room: Number(room.id),
+      submission: submissionId,
+      kind,
+      author: Number(user.id),
+      explanation,
+    },
+  });
+  return { created: true };
 };

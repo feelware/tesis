@@ -1,11 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  type Difficulty,
-  type Melody,
-  type NoteEvent,
-} from "@/lib/music";
+import { type Difficulty, type Melody, type NoteEvent } from "@/lib/music";
 import type { GameSettings, RoundState } from "@/lib/game/types";
 import { DictationExercise } from "./DictationExercise";
 import { SightSingingExercise } from "./SightSingingExercise";
@@ -59,7 +55,10 @@ export const GameRound = ({
 
   const gridBeats = GRID_BEATS[settings?.difficulty ?? "low"];
 
-  const submit = async (response: NoteEvent[], recording: Blob | null = null) => {
+  const submit = async (
+    response: NoteEvent[],
+    recording: Blob | null = null,
+  ) => {
     if (phase !== "playing") return;
     setPhase("submitting");
     setSendError(null);
@@ -137,9 +136,9 @@ export const GameRound = ({
 
   const header = (
     <header>
-      <h2 className="text-xl font-semibold">
+      <h2 className="font-semibold text-xl">
         Ronda {round.number}
-        {roundCount > 0 ? ` de ${roundCount}` : ""} —{" "}
+        {roundCount > 0 ? ` de ${roundCount}` : ""} ·{" "}
         {ACTIVITY_LABEL[round.activity]}
       </h2>
     </header>
@@ -149,7 +148,7 @@ export const GameRound = ({
     return (
       <div className="space-y-4">
         {header}
-        <p className="text-sm text-zinc-500">Cargando el ejercicio…</p>
+        <p className="text-zinc-500 text-sm">Cargando el ejercicio…</p>
       </div>
     );
   }
@@ -159,19 +158,22 @@ export const GameRound = ({
       <div className="space-y-4">
         {header}
         {sendError ? (
-          <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          <p className="bg-red-50 p-3 border border-red-200 rounded text-red-600 text-sm">
             {sendError}
           </p>
         ) : null}
-        <div className="rounded-lg border border-zinc-200 bg-white p-6">
+        <div className="bg-white p-6 border border-zinc-200 rounded-lg">
           <p className="text-zinc-700">
             {phase === "submitting"
               ? "Enviando tu respuesta…"
               : "Respuesta enviada. Esperando a que los demás jugadores terminen la ronda…"}
           </p>
-          <ul className="mt-4 space-y-2">
+          <ul className="space-y-2 mt-4">
             {round.players.map((player) => (
-              <li key={player.userId} className="flex items-center gap-2 text-sm">
+              <li
+                key={player.userId}
+                className="flex items-center gap-2 text-sm"
+              >
                 <span
                   className={`h-2 w-2 rounded-full ${player.done ? "bg-emerald-500" : "bg-zinc-300"}`}
                 />
@@ -180,9 +182,9 @@ export const GameRound = ({
             ))}
           </ul>
           {isHost ? (
-            <div className="mt-4 space-y-2">
+            <div className="space-y-2 mt-4">
               <button
-                className="rounded border border-amber-300 bg-amber-50 px-3 py-1 text-sm hover:bg-amber-100 disabled:opacity-50"
+                className="bg-amber-50 hover:bg-amber-100 disabled:opacity-50 px-3 py-1 border border-amber-300 rounded text-sm"
                 disabled={closing}
                 onClick={() => {
                   if (
@@ -196,7 +198,7 @@ export const GameRound = ({
               >
                 Cerrar ronda ahora
               </button>
-              <p className="text-xs text-zinc-500">
+              <p className="text-zinc-500 text-xs">
                 Los que no envíen quedarán en ausencia y su melodía pasará sin
                 cambios al siguiente jugador.
               </p>
@@ -211,7 +213,7 @@ export const GameRound = ({
     <div className="space-y-4">
       {header}
       {sendError ? (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+        <p className="bg-red-50 p-3 border border-red-200 rounded text-red-600 text-sm">
           {sendError}
         </p>
       ) : null}

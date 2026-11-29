@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { type Melody, type NoteEvent } from "@/lib/music";
+import {
+  placeNoteAt,
+  toggleNoteAt,
+  type Melody,
+  type NoteEvent,
+} from "@/lib/music";
 import { playNotes, type PlaybackHandle } from "@/lib/audio/playback";
 import { PianoRoll } from "./PianoRoll";
 
@@ -26,16 +31,17 @@ export const DictationExercise = ({
   const playbackRef = useRef<PlaybackHandle | null>(null);
 
   const toggleNote = (midiPitch: number, onsetBeats: number) => {
-    setNotes((current) => {
-      const existing = current.find((note) => note.onsetBeats === onsetBeats);
-      if (existing && existing.midiPitch === midiPitch) {
-        return current.filter((note) => note.onsetBeats !== onsetBeats);
-      }
-      return [
-        ...current.filter((note) => note.onsetBeats !== onsetBeats),
-        { midiPitch, onsetBeats, durationBeats: 1 },
-      ].sort((a, b) => a.onsetBeats - b.onsetBeats);
-    });
+    setNotes((current) => toggleNoteAt(current, midiPitch, onsetBeats, 1));
+  };
+
+  const placeNote = (
+    midiPitch: number,
+    onsetBeats: number,
+    durationBeats: number,
+  ) => {
+    setNotes((current) =>
+      placeNoteAt(current, midiPitch, onsetBeats, durationBeats),
+    );
   };
 
   const submit = () => {
@@ -46,7 +52,8 @@ export const DictationExercise = ({
     <div className="space-y-4 rounded-lg border border-zinc-200 bg-white p-6">
       <p className="text-zinc-700">
         Escucha la melodía y transcríbela: haz clic sobre el piano roll para
-        colocar cada nota en su altura y ataque.
+        colocar cada nota en su altura y ataque, y arrastra hacia la derecha
+        para extender su duración.
       </p>
       <div className="flex gap-3">
         <button
@@ -80,6 +87,7 @@ export const DictationExercise = ({
         gridBeats={gridBeats}
         editable
         onToggleNote={toggleNote}
+        onPlaceNote={placeNote}
       />
       <button
         className="rounded bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:opacity-40"

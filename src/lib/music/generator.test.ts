@@ -55,106 +55,115 @@ const chromasOf = (key: string, scale: string) =>
 
 const difficulties = Object.keys(SPEC) as Difficulty[];
 
-describe.each(difficulties)("generador procedural — dificultad %s", (difficulty) => {
-  const spec = SPEC[difficulty];
+describe.each(difficulties)(
+  "generador procedural · dificultad %s",
+  (difficulty) => {
+    const spec = SPEC[difficulty];
 
-  it("genera melodías estructuralmente válidas con la versión del generador", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      expect(validateMelody(melody)).toEqual([]);
-      expect(melody.generatorVersion).toBe(GENERATOR_VERSION);
-      expect(melody.seed).toBe(seed);
-    }
-  });
-
-  it("produce el número exacto de notas del nivel", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      expect(melody.notes).toHaveLength(spec.noteCount);
-    }
-  });
-
-  it("respeta el intervalo máximo entre notas consecutivas", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      for (let i = 1; i < melody.notes.length; i += 1) {
-        const interval = Math.abs(
-          melody.notes[i].midiPitch - melody.notes[i - 1].midiPitch,
-        );
-        expect(interval).toBeLessThanOrEqual(spec.maxIntervalSemitones);
+    it("genera melodías estructuralmente válidas con la versión del generador", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        expect(validateMelody(melody)).toEqual([]);
+        expect(melody.generatorVersion).toBe(GENERATOR_VERSION);
+        expect(melody.seed).toBe(seed);
       }
-    }
-  });
+    });
 
-  it("mantiene la melodía dentro del ambitus del nivel", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      const pitches = melody.notes.map((note) => note.midiPitch);
-      const ambitus = Math.max(...pitches) - Math.min(...pitches);
-      expect(ambitus).toBeLessThanOrEqual(spec.ambitusSemitones);
-    }
-  });
+    it("produce el número exacto de notas del nivel", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        expect(melody.notes).toHaveLength(spec.noteCount);
+      }
+    });
 
-  it("usa únicamente notas de la escala activa en cada segmento", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      const segments = melodyScaleSegments(melody);
-      for (const segment of segments) {
-        const chromas = chromasOf(segment.key, segment.scale);
-        for (let i = segment.fromNoteIndex; i <= segment.toNoteIndex; i += 1) {
-          const chroma = ((melody.notes[i].midiPitch % 12) + 12) % 12;
-          expect(chromas.has(chroma)).toBe(true);
+    it("respeta el intervalo máximo entre notas consecutivas", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        for (let i = 1; i < melody.notes.length; i += 1) {
+          const interval = Math.abs(
+            melody.notes[i].midiPitch - melody.notes[i - 1].midiPitch,
+          );
+          expect(interval).toBeLessThanOrEqual(spec.maxIntervalSemitones);
         }
       }
-    }
-  });
+    });
 
-  it("usa solo valores rítmicos permitidos e incluye las figuras requeridas", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      const durations = melody.notes.map((note) => note.durationBeats);
-      for (const duration of durations) {
-        expect(
-          spec.rhythmDurations.some((allowed) => closeEnough(duration, allowed)),
-        ).toBe(true);
+    it("mantiene la melodía dentro del ambitus del nivel", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        const pitches = melody.notes.map((note) => note.midiPitch);
+        const ambitus = Math.max(...pitches) - Math.min(...pitches);
+        expect(ambitus).toBeLessThanOrEqual(spec.ambitusSemitones);
       }
-      if (spec.requiredRhythmFigures.length > 0) {
-        expect(
-          spec.requiredRhythmFigures.some((figure) =>
-            durations.some((duration) => closeEnough(duration, figure)),
-          ),
-        ).toBe(true);
-      }
-    }
-  });
+    });
 
-  it("no produce notas superpuestas ni desordenadas", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      for (let i = 1; i < melody.notes.length; i += 1) {
-        const previous = melody.notes[i - 1];
-        expect(melody.notes[i].onsetBeats).toBeGreaterThanOrEqual(
-          previous.onsetBeats + previous.durationBeats - EPSILON,
-        );
+    it("usa únicamente notas de la escala activa en cada segmento", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        const segments = melodyScaleSegments(melody);
+        for (const segment of segments) {
+          const chromas = chromasOf(segment.key, segment.scale);
+          for (
+            let i = segment.fromNoteIndex;
+            i <= segment.toNoteIndex;
+            i += 1
+          ) {
+            const chroma = ((melody.notes[i].midiPitch % 12) + 12) % 12;
+            expect(chromas.has(chroma)).toBe(true);
+          }
+        }
       }
-    }
-  });
+    });
 
-  it("cumple las reglas de modulación del nivel", () => {
-    for (const seed of SEEDS) {
-      const melody = generateMelody({ difficulty, seed });
-      if (spec.modulation === "none") {
-        expect(melody.modulations).toEqual([]);
+    it("usa solo valores rítmicos permitidos e incluye las figuras requeridas", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        const durations = melody.notes.map((note) => note.durationBeats);
+        for (const duration of durations) {
+          expect(
+            spec.rhythmDurations.some((allowed) =>
+              closeEnough(duration, allowed),
+            ),
+          ).toBe(true);
+        }
+        if (spec.requiredRhythmFigures.length > 0) {
+          expect(
+            spec.requiredRhythmFigures.some((figure) =>
+              durations.some((duration) => closeEnough(duration, figure)),
+            ),
+          ).toBe(true);
+        }
       }
-      if (spec.modulation === "required") {
-        expect(melody.modulations.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("no produce notas superpuestas ni desordenadas", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        for (let i = 1; i < melody.notes.length; i += 1) {
+          const previous = melody.notes[i - 1];
+          expect(melody.notes[i].onsetBeats).toBeGreaterThanOrEqual(
+            previous.onsetBeats + previous.durationBeats - EPSILON,
+          );
+        }
       }
-      if (spec.modulation === "optional") {
-        expect(melody.modulations.length).toBeLessThanOrEqual(1);
+    });
+
+    it("cumple las reglas de modulación del nivel", () => {
+      for (const seed of SEEDS) {
+        const melody = generateMelody({ difficulty, seed });
+        if (spec.modulation === "none") {
+          expect(melody.modulations).toEqual([]);
+        }
+        if (spec.modulation === "required") {
+          expect(melody.modulations.length).toBeGreaterThanOrEqual(1);
+        }
+        if (spec.modulation === "optional") {
+          expect(melody.modulations.length).toBeLessThanOrEqual(1);
+        }
       }
-    }
-  });
-});
+    });
+  },
+);
 
 describe("reproducibilidad del generador", () => {
   it("produce la misma melodía con la misma semilla", () => {
@@ -196,7 +205,8 @@ describe("propiedades derivadas del estado del arte", () => {
         const melody = generateMelody({ difficulty, seed });
         for (let i = 1; i < melody.notes.length; i += 1) {
           total += 1;
-          if (melody.notes[i].midiPitch === melody.notes[i - 1].midiPitch) repeated += 1;
+          if (melody.notes[i].midiPitch === melody.notes[i - 1].midiPitch)
+            repeated += 1;
         }
       }
       return repeated / Math.max(1, total);

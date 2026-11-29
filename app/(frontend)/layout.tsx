@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./styles.css";
 
 export const metadata: Metadata = {
-  title: "Prototipo — Videojuego de entrenamiento auditivo",
+  title: "Prototipo · Videojuego de entrenamiento auditivo",
   description:
     "Prototipo de la tesis: partida de dictado y repentización melódica.",
 };

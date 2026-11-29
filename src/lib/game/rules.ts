@@ -17,6 +17,7 @@ import type {
   Activity,
   GalleryStrand,
   GameSettings,
+  ImprecisionKind,
   LeaderboardEntry,
   LeaderboardRound,
   MetricKey,
@@ -25,6 +26,7 @@ import type {
 } from "./types";
 
 const MAX_RESPONSE_NOTES = 200;
+const MAX_EXPLANATION_CHARS = 2000;
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
@@ -167,6 +169,39 @@ export const parseResponseNotes = (value: unknown): NoteEvent[] => {
     .sort((a, b) => a.onsetBeats - b.onsetBeats);
 };
 
+export interface ImprecisionReportInput {
+  submissionId: number;
+  kind: ImprecisionKind;
+  explanation: string | null;
+}
+
+export const parseImprecisionReport = (
+  value: Record<string, unknown>,
+): ImprecisionReportInput => {
+  const submissionId = Number(value.submissionId);
+  if (!Number.isInteger(submissionId) || submissionId <= 0) {
+    throw new Error("el envío reportado no es válido");
+  }
+  const { kind } = value;
+  if (kind !== "evaluation" && kind !== "transcription") {
+    throw new Error("el tipo de reporte debe ser evaluation o transcription");
+  }
+  const raw = value.explanation ?? null;
+  let explanation: string | null = null;
+  if (raw !== null) {
+    if (typeof raw !== "string") {
+      throw new Error("la explicación debe ser texto");
+    }
+    explanation = raw.trim() || null;
+    if (explanation !== null && explanation.length > MAX_EXPLANATION_CHARS) {
+      throw new Error(
+        `la explicación no puede exceder ${MAX_EXPLANATION_CHARS} caracteres`,
+      );
+    }
+  }
+  return { submissionId, kind, explanation };
+};
+
 export const parseGameSettings = (value: unknown): GameSettings => {
   const candidate = (value ?? {}) as Record<string, unknown>;
   const { difficulty, firstActivity, roundCount, tempoBpm } = candidate;
@@ -281,6 +316,7 @@ export interface StrandSubmission {
   responseNotes: NoteEvent[] | null;
   recordingUrl: string | null;
   evaluation: EvaluationResult | null;
+  myReports: ImprecisionKind[];
 }
 
 // Reconstruye el "viaje" de cada melodía inicial: la versión original del
@@ -316,6 +352,8 @@ export const assembleStrands = (
             recordingUrl: null,
             evaluation: null,
             errorReport: null,
+            submissionId: null,
+            myReports: [],
           },
           ...chain.flatMap((item) =>
             item.responseNotes === null
@@ -330,6 +368,8 @@ export const assembleStrands = (
                     notes: item.responseNotes,
                     recordingUrl: item.recordingUrl,
                     evaluation: item.evaluation,
+                    submissionId: item.id,
+                    myReports: item.myReports,
                     errorReport:
                       item.evaluation === null
                         ? null

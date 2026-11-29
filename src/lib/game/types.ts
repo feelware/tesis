@@ -9,6 +9,7 @@ import type {
 export type Activity = "dictation" | "sight_singing";
 export type RoomStatus = "waiting" | "in_progress" | "finished";
 export type SubmissionStatus = "pending" | "done";
+export type ImprecisionKind = "evaluation" | "transcription";
 
 export interface GameSettings {
   difficulty: Difficulty;
@@ -89,6 +90,8 @@ export interface GalleryMessage {
   recordingUrl: string | null;
   evaluation: EvaluationResult | null;
   errorReport: ErrorReport | null;
+  submissionId: string | null;
+  myReports: ImprecisionKind[];
 }
 
 export interface GalleryStrand {
@@ -103,6 +106,8 @@ export interface MyRoundRow {
   recordingUrl: string | null;
   evaluation: EvaluationResult | null;
   errorReport: ErrorReport | null;
+  submissionId: string;
+  myReports: ImprecisionKind[];
 }
 
 export interface GalleryData {

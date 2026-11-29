@@ -19,7 +19,7 @@ export default buildConfig({
   }),
   admin: {
     user: "users",
-    meta: { titleSuffix: " — Tesis CMS" },
+    meta: { titleSuffix: " · Tesis CMS" },
     importMap: { baseDir: path.resolve(dirname, "src") },
   },
   typescript: {

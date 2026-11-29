@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Note } from "tonal";
-import type { NoteEvent } from "@/lib/music";
+import { noteCoversBeat, type NoteEvent } from "@/lib/music";
 
 export interface PianoRollProps {
   notes: NoteEvent[];
@@ -11,6 +12,11 @@ export interface PianoRollProps {
   gridBeats: number;
   editable?: boolean;
   onToggleNote?: (midiPitch: number, onsetBeats: number) => void;
+  onPlaceNote?: (
+    midiPitch: number,
+    onsetBeats: number,
+    durationBeats: number,
+  ) => void;
   playheadBeat?: number | null;
   colorForNote?: (note: NoteEvent, index: number) => string | undefined;
 }
@@ -18,6 +24,13 @@ export interface PianoRollProps {
 const CELL_WIDTH = 16;
 const CELL_HEIGHT = 16;
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
+
+interface DragState {
+  midiPitch: number;
+  startColumn: number;
+  endColumn: number;
+  onExisting: boolean;
+}
 
 export const PianoRoll = ({
   notes,
@@ -27,6 +40,7 @@ export const PianoRoll = ({
   gridBeats,
   editable = false,
   onToggleNote,
+  onPlaceNote,
   playheadBeat = null,
   colorForNote,
 }: PianoRollProps) => {
@@ -34,14 +48,57 @@ export const PianoRoll = ({
   const columns = Math.ceil(totalBeats / gridBeats);
   const width = columns * CELL_WIDTH;
   const height = rows * CELL_HEIGHT;
+  const [drag, setDrag] = useState<DragState | null>(null);
 
-  const toggleAt = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!editable || !onToggleNote) return;
+  const cellAt = (event: React.PointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
-    const column = Math.floor((event.clientX - bounds.left) / CELL_WIDTH);
-    const row = Math.floor((event.clientY - bounds.top) / CELL_HEIGHT);
+    return {
+      column: Math.floor((event.clientX - bounds.left) / CELL_WIDTH),
+      row: Math.floor((event.clientY - bounds.top) / CELL_HEIGHT),
+    };
+  };
+
+  const noteUnder = (column: number, row: number) =>
+    notes.find(
+      (note) =>
+        note.midiPitch === maxPitch - row &&
+        noteCoversBeat(note, column * gridBeats),
+    );
+
+  const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!editable || !onToggleNote || event.button !== 0) return;
+    const { column, row } = cellAt(event);
     if (column < 0 || column >= columns || row < 0 || row >= rows) return;
-    onToggleNote(maxPitch - row, column * gridBeats);
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({
+      midiPitch: maxPitch - row,
+      startColumn: column,
+      endColumn: column,
+      onExisting: noteUnder(column, row) !== undefined,
+    });
+  };
+
+  const extendDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag || drag.onExisting) return;
+    const { column } = cellAt(event);
+    const endColumn = Math.min(
+      Math.max(column, drag.startColumn),
+      columns - 1,
+    );
+    if (endColumn !== drag.endColumn) setDrag({ ...drag, endColumn });
+  };
+
+  const finishDrag = () => {
+    if (!drag) return;
+    const onsetBeats = drag.startColumn * gridBeats;
+    const span = drag.endColumn - drag.startColumn + 1;
+    if (!drag.onExisting && span > 1 && onPlaceNote) {
+      onPlaceNote(drag.midiPitch, onsetBeats, span * gridBeats);
+    } else {
+      onToggleNote?.(drag.midiPitch, onsetBeats);
+    }
+    setDrag(null);
   };
 
   return (
@@ -66,7 +123,7 @@ export const PianoRoll = ({
           })}
         </div>
         <div
-          className={`absolute top-0 ${editable ? "cursor-crosshair" : ""}`}
+          className={`absolute top-0 ${editable ? "cursor-crosshair select-none" : ""}`}
           style={{
             left: 48,
             width,
@@ -78,7 +135,10 @@ export const PianoRoll = ({
               repeating-linear-gradient(to bottom, #e4e4e7 0 1px, transparent 1px ${CELL_HEIGHT}px)
             `,
           }}
-          onClick={toggleAt}
+          onPointerDown={startDrag}
+          onPointerMove={extendDrag}
+          onPointerUp={finishDrag}
+          onPointerCancel={() => setDrag(null)}
         >
           {notes.map((note, index) => {
             const row = maxPitch - note.midiPitch;
@@ -97,6 +157,18 @@ export const PianoRoll = ({
               />
             );
           })}
+          {drag && !drag.onExisting ? (
+            <div
+              className="absolute rounded-sm opacity-50"
+              style={{
+                left: drag.startColumn * CELL_WIDTH + 1,
+                width: (drag.endColumn - drag.startColumn + 1) * CELL_WIDTH - 2,
+                top: (maxPitch - drag.midiPitch) * CELL_HEIGHT + 1,
+                height: CELL_HEIGHT - 2,
+                backgroundColor: "#6366f1",
+              }}
+            />
+          ) : null}
           {playheadBeat !== null ? (
             <div
               className="absolute top-0 h-full w-px bg-red-500"

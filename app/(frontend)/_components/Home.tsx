@@ -66,15 +66,14 @@ export const Home = ({
   const [busy, setBusy] = useState(false);
   const [params, setParams] = useUrlState();
 
-  const canTeach =
-    overview.role === "professor" || overview.role === "admin";
+  const canTeach = overview.role === "professor" || overview.role === "admin";
   const canPlay = overview.role !== "professor";
-  const historyInsights = deriveHistoryInsights(overview.games.slice().reverse());
+  const historyInsights = deriveHistoryInsights(
+    overview.games.slice().reverse(),
+  );
   const tab = params.get("tab") ?? "inicio";
   const sortParam = params.get("sort") ?? "fecha";
-  const sortKey: GameSortKey = GAME_SORT_KEYS.includes(
-    sortParam as GameSortKey,
-  )
+  const sortKey: GameSortKey = GAME_SORT_KEYS.includes(sortParam as GameSortKey)
     ? (sortParam as GameSortKey)
     : "fecha";
   const dir: SortOrder = params.get("dir") === "asc" ? "asc" : "desc";
@@ -154,7 +153,7 @@ export const Home = ({
         onClick={() => toggleSort(key)}
       >
         {label}
-        <span className="text-xs text-zinc-400">
+        <span className="text-zinc-400 text-xs">
           {key === sortKey ? (dir === "desc" ? "▼" : "▲") : "↕"}
         </span>
       </button>
@@ -165,23 +164,23 @@ export const Home = ({
     <div className="space-y-8">
       {canTeach && overview.liveGames.length > 0 ? (
         <div className="space-y-3">
-          <h2 className="text-xl font-semibold">Partidas en desarrollo</h2>
+          <h2 className="font-semibold text-xl">Partidas en desarrollo</h2>
           {overview.liveGames.map((game) => (
             <div
               key={game.roomId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4"
+              className="flex flex-wrap justify-between items-center gap-3 bg-emerald-50 p-4 border border-emerald-200 rounded-lg"
             >
               <div>
                 <p className="font-medium">
-                  <code className="rounded bg-white px-1">{game.code}</code> —
+                  <code className="bg-white px-1 rounded">{game.code}</code> ·
                   Ronda {game.currentRound} de {game.roundCount}
                 </p>
-                <p className="text-sm text-zinc-600">
+                <p className="text-zinc-600 text-sm">
                   {game.classroomNames.join(", ")} · {game.players.join(", ")}
                 </p>
               </div>
               <button
-                className="rounded bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-700"
+                className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded font-medium text-white text-sm"
                 onClick={() => onOpenSpectate(game.roomId)}
               >
                 Espectar
@@ -192,28 +191,28 @@ export const Home = ({
       ) : null}
       {overview.invitations.length > 0 ? (
         <div className="space-y-3">
-          <h2 className="text-xl font-semibold">Invitaciones pendientes</h2>
+          <h2 className="font-semibold text-xl">Invitaciones pendientes</h2>
           {overview.invitations.map((invitation) => (
             <div
               key={invitation.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4"
+              className="flex flex-wrap justify-between items-center gap-3 bg-white p-4 border border-zinc-200 rounded-lg"
             >
               <div>
                 <p className="font-medium">{invitation.classroomName}</p>
-                <p className="text-sm text-zinc-500">
+                <p className="text-zinc-500 text-sm">
                   Docente: {invitation.teacherName} ·{" "}
                   {formatDate(invitation.createdAt)}
                 </p>
               </div>
               <div className="flex gap-2">
                 <button
-                  className="rounded bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-700"
+                  className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded font-medium text-white text-sm"
                   onClick={() => void respond(invitation.id, "accept")}
                 >
                   Aceptar
                 </button>
                 <button
-                  className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50"
+                  className="hover:bg-zinc-50 px-3 py-1 border border-zinc-300 rounded text-sm"
                   onClick={() => void respond(invitation.id, "reject")}
                 >
                   Rechazar
@@ -226,9 +225,9 @@ export const Home = ({
 
       {canTeach ? (
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Mis salones de clase</h2>
+          <h2 className="font-semibold text-xl">Mis salones de clase</h2>
           {overview.classrooms.length === 0 ? (
-            <p className="text-sm text-zinc-500">
+            <p className="text-zinc-500 text-sm">
               Aún no has creado ningún salón.
             </p>
           ) : (
@@ -236,11 +235,11 @@ export const Home = ({
               {overview.classrooms.map((classroom) => (
                 <button
                   key={classroom.id}
-                  className="flex w-full items-center justify-between rounded-lg border border-zinc-200 bg-white p-4 text-left hover:border-indigo-300"
+                  className="flex justify-between items-center bg-white p-4 border border-zinc-200 hover:border-indigo-300 rounded-lg w-full text-left"
                   onClick={() => onOpenClassroom(classroom.id)}
                 >
                   <span className="font-medium">{classroom.name}</span>
-                  <span className="text-sm text-zinc-500">
+                  <span className="text-zinc-500 text-sm">
                     {classroom.memberCount} estudiantes ·{" "}
                     {classroom.pendingCount} invitaciones pendientes
                   </span>
@@ -253,11 +252,11 @@ export const Home = ({
             onSubmit={(event) => void createClassroom(event)}
           >
             <label className="block">
-              <span className="text-sm font-medium text-zinc-700">
+              <span className="font-medium text-zinc-700 text-sm">
                 Nuevo salón
               </span>
               <input
-                className="mt-1 block w-64 rounded border border-zinc-300 p-2"
+                className="block mt-1 p-2 border border-zinc-300 rounded w-64"
                 value={classroomName}
                 onChange={(event) => setClassroomName(event.target.value)}
                 placeholder="Nombre del salón"
@@ -268,7 +267,7 @@ export const Home = ({
             <button
               type="submit"
               disabled={busy}
-              className="rounded bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-4 py-2 rounded font-medium text-white"
             >
               Crear salón
             </button>
@@ -286,7 +285,7 @@ export const Home = ({
           {tab === "inicio" ? <Lobby onEnter={onEnterRoom} /> : null}
           {tab === "progreso" ? (
             overview.games.length === 0 ? (
-              <p className="text-sm text-zinc-500">
+              <p className="text-zinc-500 text-sm">
                 Aún no has jugado ninguna partida.
               </p>
             ) : (
@@ -296,8 +295,8 @@ export const Home = ({
                   onSelect={onEnterRoom}
                 />
                 {historyInsights.length > 0 ? (
-                  <div className="rounded-lg border border-zinc-200 bg-white p-3">
-                    <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
+                  <div className="bg-white p-3 border border-zinc-200 rounded-lg">
+                    <ul className="space-y-1 pl-5 text-zinc-600 text-sm list-disc">
                       {historyInsights.map((insight) => (
                         <li key={insight}>{insight}</li>
                       ))}
@@ -309,13 +308,13 @@ export const Home = ({
           ) : null}
           {tab === "partidas" ? (
             overview.games.length === 0 ? (
-              <p className="text-sm text-zinc-500">
+              <p className="text-zinc-500 text-sm">
                 Aún no has jugado ninguna partida.
               </p>
             ) : (
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="w-full text-sm text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-zinc-300">
+                  <tr className="border-zinc-300 border-b">
                     {sortHeader("fecha", "Fecha")}
                     {sortHeader("codigo", "Código")}
                     {sortHeader("rondas", "Rondas")}
@@ -329,12 +328,12 @@ export const Home = ({
                   {sortedGames.map((game) => (
                     <tr
                       key={game.roomId}
-                      className="cursor-pointer border-b border-zinc-200 hover:bg-zinc-50"
+                      className="hover:bg-zinc-50 border-zinc-200 border-b cursor-pointer"
                       onClick={() => onEnterRoom(game.roomId)}
                     >
                       <td className="p-2">{formatDate(game.finishedAt)}</td>
                       <td className="p-2">
-                        <code className="rounded bg-zinc-100 px-1">
+                        <code className="bg-zinc-100 px-1 rounded">
                           {game.code}
                         </code>
                       </td>
@@ -354,7 +353,7 @@ export const Home = ({
         </div>
       ) : null}
 
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="text-red-600 text-sm">{error}</p> : null}
     </div>
   );
 };

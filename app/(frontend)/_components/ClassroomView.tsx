@@ -200,7 +200,7 @@ export const ClassroomView = ({
                   <div>
                     <p className="font-medium">
                       <code className="bg-white px-1 rounded">{game.code}</code>{" "}
-                      — Ronda {game.currentRound} de {game.roundCount}
+                      · Ronda {game.currentRound} de {game.roundCount}
                     </p>
                     <p className="text-zinc-600 text-sm">
                       {game.players.join(", ")}

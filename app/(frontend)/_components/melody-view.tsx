@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { type Difficulty, type NoteEvent } from "@/lib/music";
 import { playNotes, type PlaybackHandle } from "@/lib/audio/playback";
 import type { Activity, GalleryMessage } from "@/lib/game/types";
@@ -67,6 +68,7 @@ export const MelodyPanel = ({
   recordingUrl = null,
 }: MelodyPanelProps) => {
   const range = rangeFor(notes);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   return (
     <div className="space-y-2">
       <PianoRoll
@@ -77,28 +79,35 @@ export const MelodyPanel = ({
         gridBeats={gridBeats}
       />
       {recordingUrl ? (
-        <audio
-          controls
-          preload="none"
-          src={recordingUrl}
-          className="h-9 w-full max-w-md"
-        />
-      ) : (
-        <div className="flex gap-2">
-          <button
-            className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50"
-            onClick={onPlay}
-          >
-            Escuchar melodía
-          </button>
-          <button
-            className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50"
-            onClick={onStop}
-          >
-            Detener
-          </button>
+        <div className="space-y-1">
+          <p className="text-xs text-zinc-500">Grabación de voz</p>
+          <audio
+            ref={audioRef}
+            controls
+            preload="none"
+            src={recordingUrl}
+            className="h-9 w-full max-w-md"
+            onPlay={onStop}
+          />
         </div>
-      )}
+      ) : null}
+      <div className="flex gap-2">
+        <button
+          className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50"
+          onClick={() => {
+            audioRef.current?.pause();
+            onPlay();
+          }}
+        >
+          {recordingUrl ? "Escuchar transcripción" : "Escuchar melodía"}
+        </button>
+        <button
+          className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50"
+          onClick={onStop}
+        >
+          Detener
+        </button>
+      </div>
     </div>
   );
 };
