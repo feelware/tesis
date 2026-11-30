@@ -219,3 +219,14 @@ export interface SpectateData {
   players: { userId: string; name: string }[];
   strands: GalleryStrand[];
 }
+
+export interface ImprecisionReportInfo {
+  id: string;
+  kind: ImprecisionKind;
+  submissionId: string;
+  roundNumber: number;
+  playerName: string;
+  authorName: string;
+  explanation: string | null;
+  createdAt: string;
+}

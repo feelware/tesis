@@ -7,6 +7,7 @@ import type {
   GalleryStrand,
   GameSettings,
   ImprecisionKind,
+  ImprecisionReportInfo,
   SpectateData,
 } from "@/lib/game/types";
 import {
@@ -258,6 +259,43 @@ interface PlayerRoundRow {
   myReports: ImprecisionKind[];
 }
 
+const KIND_LABEL: Record<ImprecisionKind, string> = {
+  evaluation: "Evaluación de similitud",
+  transcription: "Transcripción automática",
+};
+
+const csvCell = (value: string): string => `"${value.replace(/"/g, '""')}"`;
+
+const downloadReportsCsv = (reports: ImprecisionReportInfo[]): void => {
+  const header = [
+    "ronda",
+    "jugador",
+    "reportado_por",
+    "tipo",
+    "explicacion",
+    "fecha",
+  ];
+  const rows = reports.map((report) => [
+    String(report.roundNumber),
+    report.playerName,
+    report.authorName,
+    KIND_LABEL[report.kind],
+    report.explanation ?? "",
+    report.createdAt,
+  ]);
+  const csv = [header, ...rows]
+    .map((row) => row.map(csvCell).join(","))
+    .join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "reportes-imprecisiones.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
 export const SpectateView = ({
   roomId,
   params,
@@ -266,6 +304,7 @@ export const SpectateView = ({
 }: SpectateViewProps) => {
   const [data, setData] = useState<SpectateData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reports, setReports] = useState<ImprecisionReportInfo[]>([]);
 
   const view = params.get("view") ?? "general";
   const melodyIndex = Number(params.get("melody") ?? "0");
@@ -304,6 +343,30 @@ export const SpectateView = ({
       stopMelodyMidi();
     };
   }, [roomId]);
+
+  useEffect(() => {
+    if (view !== "reports") return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const response = await fetch(`/api/rooms/${roomId}/reports`, {
+          credentials: "include",
+        });
+        const body = (await response.json().catch(() => ({}))) as {
+          reports?: ImprecisionReportInfo[];
+        };
+        if (response.ok && body.reports && !cancelled) {
+          setReports(body.reports);
+        }
+      } catch {
+        // Sin conexión: la pestaña muestra el estado vacío y se reintentará al volver.
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [roomId, view]);
 
   if (error && !data) {
     return (
@@ -394,6 +457,7 @@ export const SpectateView = ({
         {tab("general", "Vista general")}
         {tab("melody", "Detalle por melodía")}
         {tab("player", "Detalle por jugador")}
+        {tab("reports", "Reportes de imprecisión")}
       </div>
 
       {view === "general" ? (
@@ -554,6 +618,61 @@ export const SpectateView = ({
               </div>
             ))
           )}
+        </div>
+      ) : null}
+
+      {view === "reports" ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-zinc-600">
+              {reports.length === 0
+                ? "Ninguna imprecisión reportada en esta partida."
+                : `${reports.length} ${reports.length === 1 ? "reporte" : "reportes"} de imprecisión.`}
+            </p>
+            {reports.length > 0 ? (
+              <button
+                className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50"
+                onClick={() => downloadReportsCsv(reports)}
+              >
+                Descargar CSV
+              </button>
+            ) : null}
+          </div>
+          {reports.length > 0 ? (
+            <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500">
+                    <th className="px-3 py-2">Ronda</th>
+                    <th className="px-3 py-2">Jugador</th>
+                    <th className="px-3 py-2">Reportado por</th>
+                    <th className="px-3 py-2">Tipo</th>
+                    <th className="px-3 py-2">Explicación</th>
+                    <th className="px-3 py-2">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reports.map((report) => (
+                    <tr
+                      key={report.id}
+                      className="border-b border-zinc-100 last:border-0"
+                    >
+                      <td className="px-3 py-2">{report.roundNumber}</td>
+                      <td className="px-3 py-2">{report.playerName}</td>
+                      <td className="px-3 py-2">{report.authorName}</td>
+                      <td className="px-3 py-2">{KIND_LABEL[report.kind]}</td>
+                      <td className="px-3 py-2 text-zinc-600">
+                        {report.explanation ?? "—"}
+                      </td>
+                      <td className="px-3 py-2 text-zinc-500">
+                        {new Date(report.createdAt).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

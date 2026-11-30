@@ -24,6 +24,7 @@ import type {
   GameSettings,
   GalleryStrand,
   ImprecisionKind,
+  ImprecisionReportInfo,
   LeaderboardEntry,
   LeaderboardRound,
   MyRoundRow,
@@ -989,4 +990,54 @@ export const createImprecisionReport = async (
     },
   });
   return { created: true };
+};
+
+export const listImprecisionReports = async (
+  payload: Payload,
+  user: User,
+  roomId: string,
+): Promise<ImprecisionReportInfo[]> => {
+  requireProfessor(user);
+  const room = await findRoom(payload, roomId);
+  const found = await payload.find({
+    collection: "imprecision-reports",
+    where: { room: { equals: room.id } },
+    sort: "-createdAt",
+    pagination: false,
+    depth: 0,
+  });
+  const submissionIds = [
+    ...new Set(found.docs.map((doc) => idOf(doc.submission))),
+  ];
+  const submissions =
+    submissionIds.length > 0
+      ? await payload.find({
+          collection: "submissions",
+          where: { id: { in: submissionIds } },
+          pagination: false,
+          depth: 0,
+        })
+      : { docs: [] };
+  const submissionById = new Map(
+    submissions.docs.map((doc) => [Number(doc.id), doc]),
+  );
+  const names = await fetchNames(payload, [
+    ...found.docs.map((doc) => idOf(doc.author)),
+    ...submissions.docs.map((doc) => idOf(doc.player)),
+  ]);
+  const nameFor = (id: number): string => names.get(id) ?? `jugador ${id}`;
+  return found.docs.map((doc) => {
+    const submissionId = idOf(doc.submission);
+    const submission = submissionById.get(submissionId);
+    return {
+      id: String(doc.id),
+      kind: doc.kind,
+      submissionId: String(submissionId),
+      roundNumber: submission?.roundNumber ?? 0,
+      playerName: submission ? nameFor(idOf(submission.player)) : "—",
+      authorName: nameFor(idOf(doc.author)),
+      explanation: doc.explanation ?? null,
+      createdAt: doc.createdAt,
+    };
+  });
 };
