@@ -77,11 +77,34 @@ export const readJson = async (
   }
 };
 
+// Payload solo acepta la cookie `payload-token` cuando el `Origin` de la
+// petición figura en su lista CSRF (que incluye `serverURL`). Las sesiones que
+// acceden mediante un túnel público —la validación con voz cantada se conecta
+// así, en condiciones de usuario remoto— llegan con otro origen y su cookie se
+// ignora. Se traduce la cookie a la cabecera `Authorization: JWT` solo cuando
+// el propio navegador considera la petición same-origin, same-site o de
+// navegación directa, o cuando no es una petición de navegador, de modo que la
+// protección CSRF de Payload se conserva frente a peticiones cross-site.
+const authHeadersWithCookie = (headers: Headers): Headers => {
+  if (headers.get("authorization")) return headers;
+  const match = /(?:^|;\s*)payload-token=([^;]+)/.exec(headers.get("cookie") ?? "");
+  if (!match) return headers;
+  const origin = headers.get("origin");
+  const secFetchSite = headers.get("sec-fetch-site");
+  const browserSameSite =
+    secFetchSite === "same-origin" || secFetchSite === "same-site" || secFetchSite === "none";
+  const nonBrowser = !origin && !secFetchSite;
+  if (!browserSameSite && !nonBrowser) return headers;
+  const forwarded = new Headers(headers);
+  forwarded.set("authorization", `JWT ${decodeURIComponent(match[1])}`);
+  return forwarded;
+};
+
 export const requireUser = async (
   payload: Payload,
   headers: Headers,
 ): Promise<User> => {
-  const { user } = await payload.auth({ headers });
+  const { user } = await payload.auth({ headers: authHeadersWithCookie(headers) });
   if (!user) {
     throw new HttpError(401, "debes iniciar sesión");
   }

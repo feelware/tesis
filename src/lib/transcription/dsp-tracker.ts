@@ -1,41 +1,19 @@
 // Tracker DSP monofónico para transcripción de canto (audio → notas).
 //
-// Alternativa al modelo Basic Pitch (TF.js) adoptada tras la revisión del estado
-// del arte (opción A, tradeoff precisión/coste justificado en la tesis §4.6):
-// para canto monofónico la precisión de altura de un tracker DSP (YIN) es
-// suficiente, y su coste computacional y latencia son muy inferiores, lo que
+// Estimación de altura con el algoritmo YIN, detección de ataques por flujo
+// espectral y segmentación de notas agrupando frames de altura estable. La
+// elección de un tracker DSP frente a modelos de aprendizaje automático se
+// justifica en la tesis §4.6.1: para canto monofónico la precisión de altura
+// es suficiente y su coste computacional y latencia son muy inferiores, lo que
 // permite ejecutarlo en el navegador sin sobrecargar el servidor ni enviar el
 // audio a terceros (privacidad). Los onsets se detectan por flujo espectral;
 // la segmentación agrupa frames de altura estable en notas.
 //
-// Produce `BasicNoteTime[]`, el mismo contrato que devolvía Basic Pitch, de modo
-// que `normalizeTranscription` y el analizador de similitud funcionan igual.
+// Produce `NoteTime[]`, el contrato de salida de la transcripción, de modo que
+// `normalizeTranscription` y el analizador de similitud funcionan igual.
 
-import type { BasicNoteTime } from "./protocol";
-
-export interface DspParams {
-  frameSize: number; // muestras por frame para YIN (>= 2 periodos de minFreq)
-  hopSize: number; // salto entre frames
-  yinThreshold: number; // umbral absoluto de YIN (voiced si d'(tau) < umbral)
-  minFreq: number; // Hz · límite inferior de búsqueda (registro cantado)
-  maxFreq: number; // Hz · límite superior de búsqueda
-  onsetSensitivity: number; // nº de desviaciones estándar sobre la media del flujo espectral
-  minOnsetGapMs: number; // separación mínima entre onsets
-  minNoteLenMs: number; // duración mínima de una nota
-  maxGapMs: number; // hueco máximo de frames sin voz admitido dentro de una nota
-}
-
-export const DSP_PARAMS: DspParams = {
-  frameSize: 2048,
-  hopSize: 512,
-  yinThreshold: 0.15,
-  minFreq: 75,
-  maxFreq: 1500,
-  onsetSensitivity: 1.2,
-  minOnsetGapMs: 80,
-  minNoteLenMs: 50,
-  maxGapMs: 40,
-};
+import type { NoteTime } from "./protocol";
+import { DSP_PARAMS, type DspParams } from "./params";
 
 const freqToMidi = (freq: number): number => 69 + 12 * Math.log2(freq / 440);
 
@@ -200,7 +178,7 @@ export const trackMonophonic = (
   audio: Float32Array,
   sampleRate: number,
   params: DspParams = DSP_PARAMS,
-): BasicNoteTime[] => {
+): NoteTime[] => {
   const hop = params.hopSize;
   const frameDur = hop / sampleRate;
   const maxGapFrames = Math.max(
@@ -235,7 +213,7 @@ export const trackMonophonic = (
   // Segmentación: nueva nota en onset, cambio de altura sostenido o tras un
   // hueco sin voz. El cambio de altura debe ser sostenido (varios frames) para
   // no partir las notas a causa del vibrato, que oscila sin ser un cambio real.
-  const notes: BasicNoteTime[] = [];
+  const notes: NoteTime[] = [];
   let segStart = -1;
   let segEnd = -1;
   let gapRun = 0;

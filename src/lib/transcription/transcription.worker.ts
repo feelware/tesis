@@ -1,5 +1,5 @@
 import type {
-  BasicNoteTime,
+  NoteTime,
   TranscriptionRequest,
   TranscriptionResponse,
 } from "./protocol";
@@ -14,11 +14,11 @@ const scope = self as unknown as WorkerScope;
 
 // Transcripción monofónica con el tracker DSP (YIN + onsets por flujo espectral).
 // Se ejecuta en un Web Worker para no bloquear la interfaz, aunque su coste
-// computacional es muy inferior al del modelo Basic Pitch que reemplaza.
+// computacional es muy inferior al de un modelo de aprendizaje automático.
 scope.onmessage = (event) => {
   const { id, audio, sampleRate } = event.data;
   try {
-    const notes: BasicNoteTime[] = trackMonophonic(audio, sampleRate);
+    const notes: NoteTime[] = trackMonophonic(audio, sampleRate);
     scope.postMessage({ id, type: "notes", notes });
   } catch (error) {
     scope.postMessage({

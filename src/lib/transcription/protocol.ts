@@ -1,4 +1,4 @@
-export interface BasicNoteTime {
+export interface NoteTime {
   startTimeSeconds: number;
   durationSeconds: number;
   pitchMidi: number;
@@ -13,5 +13,5 @@ export interface TranscriptionRequest {
 
 export type TranscriptionResponse =
   | { id: number; type: "progress"; percent: number }
-  | { id: number; type: "notes"; notes: BasicNoteTime[] }
+  | { id: number; type: "notes"; notes: NoteTime[] }
   | { id: number; type: "error"; message: string };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { trackMonophonic, DSP_PARAMS } from "./dsp-tracker";
+import { trackMonophonic } from "./dsp-tracker";
+import { DSP_PARAMS } from "./params";
 
 const SR = 22050;
 const midiToFreq = (midi: number) => 440 * 2 ** ((midi - 69) / 12);

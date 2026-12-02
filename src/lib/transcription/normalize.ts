@@ -1,4 +1,4 @@
-import type { BasicNoteTime } from "./protocol";
+import type { NoteTime } from "./protocol";
 import type { EvaluatedNote } from "@/lib/music";
 
 const TARGET_SAMPLE_RATE = 22050;
@@ -35,7 +35,7 @@ export const resampleToMono = async (
 };
 
 export const normalizeTranscription = (
-  notes: BasicNoteTime[],
+  notes: NoteTime[],
 ): EvaluatedNote[] => {
   const sorted = [...notes].sort(
     (a, b) =>
