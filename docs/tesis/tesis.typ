@@ -444,16 +444,34 @@ El diseño del estudio corresponde al desarrollo y la evaluación técnica de un
 
 Este estudio sigue el Design Science Research Methodology (DSRM) propuesto por Peffers et al. en 2008, el cual organiza el proceso de desarrollo en una serie de seis etapas bien definidas, tal como se muestra en la Figura 2.
 
+#block(breakable: false)[
+#leyenda([Figura], 2, [Las seis fases del Design Science Research Methodology (DSRM) de Peffers et al. (2008)])
+#align(center)[
+#set text(size: 8.5pt)
+#diagram(
+  node-stroke: 0.7pt, edge-stroke: 0.7pt, node-corner-radius: 3pt, mark-scale: 70%,
+  spacing: (3cm, 1.8cm),
+  caja-c4(0, 0, [1. Identificación del #linebreak() problema y #linebreak() motivación]),
+  caja-c4(1, 0, [2. Definición de #linebreak() objetivos para #linebreak() la solución]),
+  caja-c4(2, 0, [3. Diseño y #linebreak() desarrollo]),
+  caja-c4(2, 1, [4. Demostración]),
+  caja-c4(1, 1, [5. Evaluación]),
+  caja-c4(0, 1, [6. Comunicación]),
+  edge((0,0), (1,0), "->"),
+  edge((1,0), (2,0), "->"),
+  edge((2,0), (2,1), "->"),
+  edge((2,1), (1,1), "->"),
+  edge((1,1), (0,1), "->"),
+  edge((1,1), (2,0), "->", stroke: (dash: "dashed"), bend: 20deg, label: [iteración]),
+)
+]
+]
+
 === 3.2.1. Identificación del problema y motivación
 
 Esta primera etapa consiste en identificar el problema y motivar a la búsqueda de su solución. En la presente investigación, el problema está asociado a las limitaciones del entrenamiento auditivo en el contexto de la educación musical formal. En dicho contexto, la retroalimentación sobre el trabajo de los estudiantes no se suele realizar de manera rápida, menos aún de forma inmediata. Como resultado, los estudiantes pueden presentar dificultades para mantenerse motivados por alcanzar las competencias esperadas.
 
 Al respecto, uno de los propósitos de este estudio es proponer un enfoque de solución alternativo que aborde estas limitaciones. La revisión de literatura del capítulo anterior reveló la existencia de soluciones digitales y gamificadas para educación musical. Sin embargo, la mayoría de estos se enfocan en el desarrollo de habilidades muy concretas y aisladas entre sí. Más aún, muy pocas propuestas involucran a más de un solo jugador, generación automática de ejercicios y retroalimentación automática. Es evidente la existencia de una brecha en el diseño de soluciones que aprovechen técnicas computacionales contemporáneas.
-
-#block(breakable: false)[
-  #leyenda([Figura], 2, [Las seis fases del Design Science Research Methodology (DSRM) de Peffers et al. (2008)])
-  #align(center)[#image("fig2.png", width: 100%)]
-]
 
 === 3.2.2. Definir los objetivos para la solución
 
@@ -467,17 +485,92 @@ Desde una perspectiva pedagógica, la plataforma debe ser capaz de generar engag
 
 La tercera etapa involucra el diseño y construcción de la plataforma con la que se desea abordar el problema identificado. En este caso, dicha plataforma es un videojuego en línea multijugador diseñado para que estudiantes de música desarrollen habilidades auditivas a través de mecánicas de juego divididas en rondas intercaladas de dictado y repentización melódica.
 
-El proceso de diseño incluye la definición de la arquitectura del sistema, mecánicas de juego, interacciones de usuario, y el resto de componentes computacionales requeridos para implementar la funcionalidad propuesta. Se le brinda atención especial a la integración de módulos responsables de la generación automática de estructuras melódicas, análisis de similitud melódica y transcripción musical automática, siendo que, como ya fue descrito, estos componentes permiten al sistema generar ejercicios y proveer retroalimentación a los jugadores. Esta etapa culmina con la implementación de un prototipo funcional de la solución, el cual debe integrar todos los componentes necesarios para hacer uso de la mecánica principal de juego en entornos educativos controlados.
+El proceso de diseño incluye la definición de la arquitectura del sistema, mecánicas de juego, interacciones de usuario, y el resto de componentes computacionales requeridos para implementar la funcionalidad propuesta. Se le brinda atención especial a la integración de módulos responsables de la generación automática de estructuras melódicas, análisis de similitud melódica y transcripción musical automática, siendo que, como ya fue descrito, estos componentes permiten al sistema generar ejercicios y proveer retroalimentación a los jugadores. Esta etapa culmina con la implementación de un prototipo funcional de la solución, el cual debe integrar todos los componentes necesarios para hacer uso de la mecánica principal de juego en entornos educativos controlados. La Figura 3 resume el flujo de esta etapa: de los objetivos de la solución se pasa al diseño de la arquitectura, las mecánicas de juego y las interacciones con el usuario; los componentes computacionales se construyen como módulos independientes, se integran en la plataforma y dan como resultado el prototipo funcional del artefacto.
+
+#block(breakable: false)[
+#leyenda([Figura], 3, [Flujo de la etapa de diseño y desarrollo])
+#align(center)[
+#set text(size: 8pt)
+#diagram(
+  node-stroke: 0.7pt, edge-stroke: 0.7pt, node-corner-radius: 3pt, mark-scale: 70%,
+  spacing: (3cm, 1.45cm),
+  caja-c4(1, 0, [Objetivos de la solución #linebreak() (capacidades verificables)]),
+  caja-c4(1, 1, [Diseño: arquitectura, mecánicas #linebreak() de juego e interacciones]),
+  caja-c4(0, 2, [Generador #linebreak() procedural], fill: rgb("#f0fdf4")),
+  caja-c4(1, 2, [Evaluador de #linebreak() similitud], fill: rgb("#f0fdf4")),
+  caja-c4(2, 2, [Transcriptor #linebreak() de audio], fill: rgb("#f0fdf4")),
+  caja-c4(1, 3, [Integración en el #linebreak() videojuego multijugador #linebreak() de rondas intercaladas]),
+  caja-c4(1, 4, [Prototipo funcional #linebreak() del artefacto], fill: rgb("#dcfce7")),
+  edge((1,0), (1,1), "->"),
+  edge((1,1), (0,2), "->"),
+  edge((1,1), (1,2), "->"),
+  edge((1,1), (2,2), "->"),
+  edge((0,2), (1,3), "->"),
+  edge((1,2), (1,3), "->"),
+  edge((2,2), (1,3), "->"),
+  edge((1,3), (1,4), "->"),
+)
+]
+]
 
 === 3.2.4. Demostración
 
-Una vez la propuesta ha sido desarrollada, la cuarta etapa requiere demostrar su viabilidad para resolver el problema identificado: mostrar que el artefacto puede usarse en el contexto para el que fue diseñado. La demostración consistió en ejecutar el flujo completo de juego del videojuego en sesiones controladas: creación de sala por código con dos cuentas, configuración de la partida, rondas alternadas de dictado y repentización, intercambio encadenado de producciones entre jugadores, evaluación automática en el servidor, galería final y módulo docente. Estas sesiones se ejecutaron tanto como pruebas automatizadas de la API, que verifican cada paso del flujo y sus invariantes, como recorridos en navegador con dos sesiones independientes; la validación con voz cantada real (sección 3.5) completa la demostración del caso de uso de la repentización. El objetivo de esta actividad no es medir la eficacia pedagógica, sino demostrar la viabilidad de la solución propuesta y verificar que el artefacto implementado respalda con éxito el flujo de trabajo previsto durante la fase de diseño.
+Una vez la propuesta ha sido desarrollada, la cuarta etapa requiere demostrar su viabilidad para resolver el problema identificado: mostrar que el artefacto puede usarse en el contexto para el que fue diseñado. La demostración consistió en ejecutar el flujo completo de juego del videojuego en sesiones controladas: creación de sala por código con dos cuentas, configuración de la partida, rondas alternadas de dictado y repentización, intercambio encadenado de producciones entre jugadores, evaluación automática en el servidor, galería final y módulo docente. Estas sesiones se ejecutaron tanto como pruebas automatizadas de la API, que verifican cada paso del flujo y sus invariantes, como recorridos en navegador con dos sesiones independientes; la validación con voz cantada real (sección 3.5) completa la demostración del caso de uso de la repentización. El objetivo de esta actividad no es medir la eficacia pedagógica, sino demostrar la viabilidad de la solución propuesta y verificar que el artefacto implementado respalda con éxito el flujo de trabajo previsto durante la fase de diseño. La Figura 4 muestra el flujo de proceso ejecutado en estas sesiones, desde la creación de la sala hasta la evidencia recogida.
+
+#block(breakable: false)[
+#leyenda([Figura], 4, [Flujo de las sesiones de demostración])
+#align(center)[
+#set text(size: 8pt)
+#diagram(
+  node-stroke: 0.7pt, edge-stroke: 0.7pt, node-corner-radius: 3pt, mark-scale: 70%,
+  spacing: (3.2cm, 1.3cm),
+  caja-c4(0, 0, [Sesión controlada de juego #linebreak() con dos cuentas de jugador]),
+  caja-c4(0, 1, [Creación de sala por código #linebreak() y configuración de la partida]),
+  caja-c4(0, 2, [Ronda de dictado o de #linebreak() repentización (alternadas)]),
+  caja-c4(0, 3, [Intercambio encadenado de #linebreak() producciones entre jugadores]),
+  caja-c4(0, 4, [Evaluación automática #linebreak() en el servidor]),
+  caja-c4(0, 5, [Galería final y módulo docente]),
+  caja-c4(0, 6, [Evidencia: pruebas automatizadas #linebreak() de la API y recorridos #linebreak() en navegador], fill: rgb("#dcfce7")),
+  edge((0,0), (0,1), "->"),
+  edge((0,1), (0,2), "->"),
+  edge((0,2), (0,3), "->"),
+  edge((0,3), (0,4), "->"),
+  edge((0,4), (0,5), "->", label: [rondas #linebreak() completadas]),
+  edge((0,5), (0,6), "->"),
+  edge((0,4), (1.7,4), (1.7,2), (0,2), "->", corner-radius: 6pt, label: [siguiente ronda]),
+)
+]
+]
 
 === 3.2.5. Evaluación
 
-La quinta actividad se centra en evaluar en qué medida el artefacto cumple los objetivos definidos para la solución. La evaluación es técnica y se apoya en evidencia automatizada y reproducible: pruebas unitarias sobre el dominio musical, las reglas de juego y los módulos de interfaz; pruebas de humo de la API que ejecutan partidas completas y verifican las invariantes de la mecánica; una evaluación masiva del generador sobre 600 melodías; casos controlados del evaluador; un banco sintético de 25 casos para la transcripción; y una validación con voz cantada real mediante grabaciones con micrófono (sección 3.5). Cada métrica se compara con los objetivos cuantificables de la solución mediante análisis descriptivo (sección 3.4).
+La quinta actividad se centra en evaluar en qué medida el artefacto cumple los objetivos definidos para la solución. La evaluación es técnica y se apoya en evidencia automatizada y reproducible: pruebas unitarias sobre el dominio musical, las reglas de juego y los módulos de interfaz; pruebas de humo de la API que ejecutan partidas completas y verifican las invariantes de la mecánica; una evaluación masiva del generador sobre 600 melodías; casos controlados del evaluador; un banco sintético de 25 casos para la transcripción; y una validación con voz cantada real mediante grabaciones con micrófono (sección 3.5). Cada métrica se compara con los objetivos cuantificables de la solución mediante análisis descriptivo (sección 3.4). El flujo de la evaluación técnica se resume en la Figura 5.
 
 El DSRM es un modelo nominal y admite iteración entre la evaluación y el diseño (Peffers et al., 2008). Durante esta investigación, los hallazgos de la evaluación —la lentitud de la primera versión del transcriptor, las notas espurias producidas por ruido tonal y la diferencia entre los ataques introducidos sobre una rejilla y los ataques producidos por el transcriptor— se trasladaron a la actividad de diseño y devolvieron mejoras al artefacto (sección 4.1.1). La evaluación pedagógica del videojuego con estudiantes no forma parte del alcance de este estudio (secciones 5.2.5 y 6.2).
+
+#block(breakable: false)[
+#leyenda([Figura], 5, [Flujo de la evaluación técnica del artefacto])
+#align(center)[
+#set text(size: 8pt)
+#diagram(
+  node-stroke: 0.7pt, edge-stroke: 0.7pt, node-corner-radius: 3pt, mark-scale: 70%,
+  spacing: (4cm, 1.35cm),
+  caja-c4(0, 0, [Instrumentos: pruebas unitarias #linebreak() y de humo, evaluación del #linebreak() generador, casos del evaluador, #linebreak() banco sintético y voz cantada]),
+  caja-c4(0, 1, [Ejecución automatizada y #linebreak() reproducible del artefacto]),
+  caja-c4(0, 2, [Métricas por componente: #linebreak() cumplimiento de restricciones, #linebreak() precisión, exhaustividad, $F_1$ #linebreak() y tiempos de procesamiento]),
+  caja-c4(0, 3, [Contraste con los objetivos #linebreak() de la solución (OE1 a OE4)]),
+  caja-c4(0, 4, [Análisis descriptivo #linebreak() de los resultados]),
+  caja-c4(0, 5, [Hallazgos de la evaluación], fill: rgb("#dcfce7")),
+  pastilla-c4(1.25, 4, [Mejoras al artefacto #linebreak() (iteración al diseño, #linebreak() sección 4.1.1)], fill: rgb("#fff7ed")),
+  edge((0,0), (0,1), "->"),
+  edge((0,1), (0,2), "->"),
+  edge((0,2), (0,3), "->"),
+  edge((0,3), (0,4), "->"),
+  edge((0,4), (0,5), "->"),
+  edge((0,5), (1.25,4), "->", stroke: (dash: "dashed"), label: [iteración DSRM]),
+)
+]
+]
 
 === 3.2.6. Comunicación
 
@@ -504,23 +597,50 @@ Para la recolección de evidencia se emplearon los siguientes instrumentos, todo
   + Validación con voz cantada real mediante grabaciones con micrófono (sección 3.5).
 ]
 
-El análisis de los datos es descriptivo: proporciones de cumplimiento, medidas de precisión, exhaustividad y $F_1$ por dimensión, y tiempos de procesamiento. Al no haber grupos de participantes ni mediciones antes y después de una intervención, no se aplican pruebas estadísticas inferenciales.
+El análisis de los datos es descriptivo: proporciones de cumplimiento, medidas de precisión, exhaustividad y $F_1$ por dimensión, y tiempos de procesamiento. Al no haber grupos de participantes ni mediciones antes y después de una intervención, no se aplican pruebas estadísticas inferenciales. Estos instrumentos se ejecutan dentro del flujo de la evaluación técnica de la Figura 5 (sección 3.2.5).
 
 == 3.5. Protocolo de validación con voz cantada real
 
-El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores; la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro. Para validar la transcripción sobre voz cantada real se definió el siguiente protocolo:
+El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores; la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro. La validación comprueba que el transcriptor convierte interpretaciones vocales reales en secuencias de notas musicales que el evaluador puede comparar con la melodía de referencia. Dado que la puntuación se calcula entre la transcripción y la melodía recibida, la medida resultante es de extremo a extremo: combina los errores de interpretación y los de transcripción. Con intérpretes expertos en repentización la contribución de la interpretación sería mínima y la medida aislaría el error del algoritmo; la participación de intérpretes no expertos se declara como limitación (sección 5.2.5). Para validar la transcripción sobre voz cantada real se definió el siguiente protocolo:
 
 #listasin[
   + Sesión de juego con dos cuentas de jugador y una sesión docente de observación, sobre una instancia local de la aplicación.
   + En la ronda de repentización de cada ejercicio, el intérprete —el propio investigador— lee la melodía mostrada en el piano roll y la canta frente al micrófono.
   + La melodía de entrada se reproduce en bucle antes de cada toma para que el intérprete pueda interiorizarla, y la grabación se registra cuando el intérprete está preparado. Las grabaciones se realizaron con audífonos para evitar que el micrófono capte la melodía reproducida.
-  + El protocolo cubre los tres niveles de dificultad del generador, con dos tomas por nivel (seis interpretaciones en total).
+  + Tras una primera ejecución piloto con los tres niveles de dificultad, el protocolo se concentró en la dificultad baja —las melodías de dificultad alta resultaron de difícil seguimiento incluso con la melodía de referencia en bucle— y se repitieron partidas con la mínima cantidad de rondas hasta acumular doce interpretaciones (seis partidas de dos rondas).
   + Las respuestas de las rondas de dictado se generan de forma automática como variaciones controladas de la melodía recibida, de modo que la cadena multijugador avance sin intervención manual.
   + La sesión del jugador grabado se accede mediante un túnel público (tunneling) sobre HTTPS, en las mismas condiciones de red que un usuario remoto.
   + Para cada toma se compara la transcripción automática con la melodía de referencia mediante el evaluador del sistema, que reporta la precisión de alturas y la precisión de ataques por separado; se registran además las notas detectadas y el tiempo de transcripción.
 ]
 
-Esta validación es técnica: mide la exactitud del transcriptor sobre interpretaciones vocales reales y no evalúa aprendizaje. El protocolo se ejecuta de forma automatizada mediante un script de orquestación (`npm run mic:validation`) que gestiona las sesiones de navegador, el túnel público, la reproducción en bucle de las melodías de entrada y los dictados automáticos, de modo que la única intervención manual es la interpretación vocal.
+Esta validación es técnica: mide la exactitud del transcriptor sobre interpretaciones vocales reales y no evalúa aprendizaje. El protocolo se ejecuta de forma automatizada mediante un script de orquestación (`npm run mic:validation`) que gestiona las sesiones de navegador, el túnel público, la reproducción en bucle de las melodías de entrada y los dictados automáticos, de modo que la única intervención manual es la interpretación vocal. La Figura 6 resume el flujo del protocolo, con el bucle de tomas por nivel de dificultad.
+
+#block(breakable: false)[
+#leyenda([Figura], 6, [Flujo del protocolo de validación con voz cantada real])
+#align(center)[
+#set text(size: 8pt)
+#diagram(
+  node-stroke: 0.7pt, edge-stroke: 0.7pt, node-corner-radius: 3pt, mark-scale: 70%,
+  spacing: (3.2cm, 1.25cm),
+  caja-c4(0, 0, [Sesión con dos jugadores #linebreak() y observación docente, #linebreak() con acceso por túnel HTTPS]),
+  caja-c4(0, 1, [Nivel de dificultad #linebreak() (baja, media o alta)]),
+  caja-c4(0, 2, [Reproducción en bucle #linebreak() de la melodía de entrada]),
+  caja-c4(0, 3, [Interpretación vocal de la melodía #linebreak() y grabación de la toma]),
+  caja-c4(0, 4, [Transcripción automática #linebreak() del audio a notas]),
+  caja-c4(0, 5, [Evaluación frente a la melodía #linebreak() de referencia: precisión de #linebreak() alturas y de ataques]),
+  caja-c4(0, 6, [Registro de notas detectadas #linebreak() y tiempo de transcripción], fill: rgb("#dcfce7")),
+  pastilla-c4(-0.85, 1, [Rondas de dictado: #linebreak() respuestas automáticas], fill: rgb("#fff7ed")),
+  edge((0,0), (0,1), "->"),
+  edge((0,1), (0,2), "->"),
+  edge((0,2), (0,3), "->"),
+  edge((0,3), (0,4), "->"),
+  edge((0,4), (0,5), "->"),
+  edge((0,5), (0,6), "->"),
+  edge((0,6), (1.3,6), (1.3,1), (0,1), "->", corner-radius: 6pt, stroke: (dash: "dashed"), label: [otra toma #linebreak() o nivel], label-side: left),
+  edge((0,0), (-0.85,1), "->", stroke: (dash: "dashed"), label: [en las rondas #linebreak() de dictado]),
+)
+]
+]
 
 // ============ Capítulo IV ============
 // Estilo: el capítulo sigue el registro del capítulo de desarrollo de Freire
@@ -595,10 +715,10 @@ El prototipo implementa el flujo completo del juego: acceso y cuentas, salas mul
   ),
 )]
 
-La Figura 3 presenta los casos de uso del sistema. Las relaciones discontinuas representan inclusiones entre casos de uso; la distinción entre lo implementado y lo especificado se desarrolla en las secciones siguientes. La figura permite observar que el núcleo del sistema es la tríada formada por la generación de melodías, la evaluación de similitud y la transcripción de audio, y que las actividades de juego se apoyan en ella.
+La Figura 7 presenta los casos de uso del sistema. Las relaciones discontinuas representan inclusiones entre casos de uso; la distinción entre lo implementado y lo especificado se desarrolla en las secciones siguientes. La figura permite observar que el núcleo del sistema es la tríada formada por la generación de melodías, la evaluación de similitud y la transcripción de audio, y que las actividades de juego se apoyan en ella.
 
 #block(breakable: false)[
-#leyenda([Figura], 3, [Casos de uso del sistema de entrenamiento auditivo])
+#leyenda([Figura], 7, [Casos de uso del sistema de entrenamiento auditivo])
 #align(center)[
 #set text(size: 8.5pt)
 #diagram(
@@ -637,10 +757,10 @@ La Figura 3 presenta los casos de uso del sistema. Las relaciones discontinuas r
 
 La arquitectura se organiza en tres capas. La primera es la interfaz web, construida con Next.js y React, que contiene el piano roll, los controles de reproducción y grabación y el Web Worker de transcripción. La segunda es el dominio musical, implementado en TypeScript con apoyo de Tonal, que contiene el modelo canónico de melodía, el generador procedural y el evaluador de similitud. La tercera es la capa de persistencia, formada por la API de Payload y PostgreSQL.
 
-La dependencia entre capas es unidireccional: la interfaz depende del dominio y de la API; el dominio no depende de la interfaz ni de la base de datos. Esta separación permite que el generador y el evaluador se ejecuten en pruebas unitarias sin navegador y sin conexión a PostgreSQL, y permite reemplazar la interfaz sin modificar la lógica musical. La Figura 4 muestra los componentes y sus relaciones.
+La dependencia entre capas es unidireccional: la interfaz depende del dominio y de la API; el dominio no depende de la interfaz ni de la base de datos. Esta separación permite que el generador y el evaluador se ejecuten en pruebas unitarias sin navegador y sin conexión a PostgreSQL, y permite reemplazar la interfaz sin modificar la lógica musical. La Figura 8 muestra los componentes y sus relaciones.
 
 #block(breakable: false)[
-#leyenda([Figura], 4, [Arquitectura de componentes del sistema])
+#leyenda([Figura], 8, [Arquitectura de componentes del sistema])
 #align(center)[
 #set text(size: 8.5pt)
 #diagram(
@@ -747,10 +867,10 @@ Los requisitos no funcionales se tradujeron en decisiones concretas de arquitect
 
 === 4.3.1. Representación canónica
 
-El dominio musical se representa mediante estructuras independientes del formato MIDI y del audio. La estructura `NoteEvent` almacena la altura como número MIDI, el inicio y la duración en pulsos musicales. La estructura `Melody` añade el tempo, el compás, la tonalidad, la escala, las modulaciones, la dificultad, la versión del generador y la semilla. La Figura 5 muestra las relaciones entre estas estructuras y las que se emplean en la evaluación.
+El dominio musical se representa mediante estructuras independientes del formato MIDI y del audio. La estructura `NoteEvent` almacena la altura como número MIDI, el inicio y la duración en pulsos musicales. La estructura `Melody` añade el tempo, el compás, la tonalidad, la escala, las modulaciones, la dificultad, la versión del generador y la semilla. La Figura 9 muestra las relaciones entre estas estructuras y las que se emplean en la evaluación.
 
 #block(breakable: false)[
-#leyenda([Figura], 5, [Modelo de dominio musical])
+#leyenda([Figura], 9, [Modelo de dominio musical])
 #align(center)[
 #set text(size: 8pt)
 #diagram(
@@ -848,10 +968,10 @@ La Tabla 9 define los tres niveles de dificultad, reformulada según el estado d
 
 === 4.4.2. Algoritmo de generación
 
-La Figura 6 resume el algoritmo. A partir de la semilla y de la dificultad se construye un generador pseudoaleatorio determinista. El generador selecciona una tonalidad y un modo, planifica las modulaciones, divide la melodía en segmentos con una escala activa, genera las alturas, genera las duraciones, construye los eventos de nota y valida el resultado. Si la validación falla, se reinicia el proceso con otra secuencia pseudoaleatoria, hasta un máximo de 50 intentos.
+La Figura 10 resume el algoritmo. A partir de la semilla y de la dificultad se construye un generador pseudoaleatorio determinista. El generador selecciona una tonalidad y un modo, planifica las modulaciones, divide la melodía en segmentos con una escala activa, genera las alturas, genera las duraciones, construye los eventos de nota y valida el resultado. Si la validación falla, se reinicia el proceso con otra secuencia pseudoaleatoria, hasta un máximo de 50 intentos.
 
 #block(breakable: false)[
-#leyenda([Figura], 6, [Flujo del generador procedural de melodías])
+#leyenda([Figura], 10, [Flujo del generador procedural de melodías])
 #align(center)[
 #set text(size: 8.5pt)
 #diagram(
@@ -948,10 +1068,10 @@ Se asignó el mismo peso a ambas dimensiones porque las dos constituyen objetivo
 
 === 4.5.3. Correspondencia entre eventos
 
-La correspondencia se modela como un problema de emparejamiento bipartito máximo. Para cada dimensión se construye una matriz de compatibilidad entre las notas de referencia y las notas estimadas; una celda es compatible si la diferencia de altura o de ataque está dentro de la tolerancia. Sobre esa matriz se calcula un emparejamiento uno a uno, de modo que ninguna nota se usa más de una vez. La Figura 7 muestra el proceso.
+La correspondencia se modela como un problema de emparejamiento bipartito máximo. Para cada dimensión se construye una matriz de compatibilidad entre las notas de referencia y las notas estimadas; una celda es compatible si la diferencia de altura o de ataque está dentro de la tolerancia. Sobre esa matriz se calcula un emparejamiento uno a uno, de modo que ninguna nota se usa más de una vez. La Figura 11 muestra el proceso.
 
 #block(breakable: false)[
-#leyenda([Figura], 7, [Evaluación por correspondencia bipartita])
+#leyenda([Figura], 11, [Evaluación por correspondencia bipartita])
 #align(center)[
 #set text(size: 8pt)
 #diagram(
@@ -1047,10 +1167,10 @@ Por ello se seleccionó un tracker DSP monofónico propio: estimación de altura
 
 === 4.6.2. Pipeline de procesamiento
 
-La Figura 8 muestra el pipeline. El jugador graba su interpretación con `MediaRecorder`; el audio se decodifica con Web Audio, se remuestrea a 22 050 Hz mono y se recorta el silencio inicial. La señal resultante se transfiere a un Web Worker, donde el tracker DSP la procesa en tres pasos: estimación de altura por frame con el algoritmo YIN (acotada al rango 75–1500 Hz), detección de ataques por flujo espectral con umbral adaptativo, y segmentación en notas agrupando frames de altura estable y dividiendo en ataques o cambios de altura sostenidos, lo que la hace robusta al vibrato. La salida se normaliza y se convierte en una secuencia de `EvaluatedNote`, que se compara con la melodía de referencia mediante el evaluador descrito en la sección 4.5.
+La Figura 12 muestra el pipeline. El jugador graba su interpretación con `MediaRecorder`; el audio se decodifica con Web Audio, se remuestrea a 22 050 Hz mono y se recorta el silencio inicial. La señal resultante se transfiere a un Web Worker, donde el tracker DSP la procesa en tres pasos: estimación de altura por frame con el algoritmo YIN (acotada al rango 75–1500 Hz), detección de ataques por flujo espectral con umbral adaptativo, y segmentación en notas agrupando frames de altura estable y dividiendo en ataques o cambios de altura sostenidos, lo que la hace robusta al vibrato. La salida se normaliza y se convierte en una secuencia de `EvaluatedNote`, que se compara con la melodía de referencia mediante el evaluador descrito en la sección 4.5.
 
 #block(breakable: false)[
-#leyenda([Figura], 8, [Pipeline de transcripción de audio a notas])
+#leyenda([Figura], 12, [Pipeline de transcripción de audio a notas])
 #align(center)[
 #set text(size: 8pt)
 #diagram(
@@ -1121,10 +1241,10 @@ La partida se configura antes de comenzar. El jugador selecciona la dificultad, 
 
 === 4.7.2. Flujo de la partida individual
 
-La Figura 9 muestra el flujo. La primera ronda ejecuta la actividad seleccionada; las rondas siguientes alternan dictado y repentización. Al finalizar cada ronda, el sistema evalúa la respuesta y muestra las puntuaciones de alturas, ritmo y global. Cuando se completa el número de rondas, se muestra un resumen con la puntuación de cada ronda y el promedio de precisión general.
+La Figura 13 muestra el flujo. La primera ronda ejecuta la actividad seleccionada; las rondas siguientes alternan dictado y repentización. Al finalizar cada ronda, el sistema evalúa la respuesta y muestra las puntuaciones de alturas, ritmo y global. Cuando se completa el número de rondas, se muestra un resumen con la puntuación de cada ronda y el promedio de precisión general.
 
 #block(breakable: false)[
-#leyenda([Figura], 9, [Flujo de una partida individual])
+#leyenda([Figura], 13, [Flujo de una partida individual])
 #align(center)[
 #set text(size: 8pt)
 #diagram(
@@ -1189,10 +1309,10 @@ Cierre de ronda por el anfitrión. Cuando hay rezagados que no terminan, el anfi
 
 === 4.8.1. Modelo conceptual
 
-El modelo implementado organiza los datos en siete colecciones de Payload. La Figura 10 muestra la cadena principal de una partida: una sala de juego contiene los envíos de sus rondas, cada envío referencia la melodía recibida, la respuesta del jugador y el resultado de su evaluación, y puede encadenarse con el envío del que deriva mediante `sourceSubmission`. Las entidades de usuario, salón de clase e invitación se mantienen separadas de la cadena de juego para que un docente consulte los resultados de sus estudiantes sin mezclarlos con los datos de las partidas; las grabaciones de voz se almacenan como archivos y los envíos las referencian; y las marcas de imprecisión se registran en una colección propia que referencia la sala, el envío que motiva el reporte, su autor y la clase de imprecisión (sección 4.9.6).
+El modelo implementado organiza los datos en siete colecciones de Payload. La Figura 14 muestra la cadena principal de una partida: una sala de juego contiene los envíos de sus rondas, cada envío referencia la melodía recibida, la respuesta del jugador y el resultado de su evaluación, y puede encadenarse con el envío del que deriva mediante `sourceSubmission`. Las entidades de usuario, salón de clase e invitación se mantienen separadas de la cadena de juego para que un docente consulte los resultados de sus estudiantes sin mezclarlos con los datos de las partidas; las grabaciones de voz se almacenan como archivos y los envíos las referencian; y las marcas de imprecisión se registran en una colección propia que referencia la sala, el envío que motiva el reporte, su autor y la clase de imprecisión (sección 4.9.6).
 
 #block(breakable: false)[
-#leyenda([Figura], 10, [Cadena de datos de una partida])
+#leyenda([Figura], 14, [Cadena de datos de una partida])
 #align(center)[
 #set text(size: 7.5pt)
 #diagram(
@@ -1264,10 +1384,10 @@ La representación musical elegida es el piano roll, tanto para el dictado como 
 
 === 4.9.2. Flujo de pantallas
 
-La Figura 11 muestra el flujo de pantallas, todas implementadas en el prototipo. Tras el acceso, el inicio presenta el lobby de juego y, según el rol, el historial del estudiante o las vistas docentes. La sala de espera concentra la configuración y la lista de jugadores; durante la partida, las pantallas de dictado y de repentización alternan por ronda y se separan por una pantalla de espera con el estado de envío de los demás jugadores. Al terminar la última ronda se abre la galería final, que también se consulta desde el historial. Los resultados por ronda no tienen pantalla propia: se muestran al final, en la galería.
+La Figura 15 muestra el flujo de pantallas, todas implementadas en el prototipo. Tras el acceso, el inicio presenta el lobby de juego y, según el rol, el historial del estudiante o las vistas docentes. La sala de espera concentra la configuración y la lista de jugadores; durante la partida, las pantallas de dictado y de repentización alternan por ronda y se separan por una pantalla de espera con el estado de envío de los demás jugadores. Al terminar la última ronda se abre la galería final, que también se consulta desde el historial. Los resultados por ronda no tienen pantalla propia: se muestran al final, en la galería.
 
 #block(breakable: false)[
-#leyenda([Figura], 11, [Flujo de pantallas del videojuego])
+#leyenda([Figura], 15, [Flujo de pantallas del videojuego])
 #align(center)[
 #set text(size: 8pt)
 #diagram(
@@ -1304,7 +1424,7 @@ La sala de espera concentra la configuración de la partida, con cinco controles
 
 La pantalla de dictado reproduce la melodía y muestra un piano roll editable. El jugador coloca una nota por ataque; si coloca otra nota en el mismo ataque, la anterior se reemplaza, de modo que la respuesta es monofónica. La duración se edita por arrastre: un clic coloca una nota de un pulso y, si el jugador mantiene pulsado y arrastra hacia la derecha, la nota se extiende por todas las celdas cubiertas por el arrastre, con una vista previa durante el gesto; un clic sobre una nota la elimina aunque ocupe varias celdas. La duración así introducida se conserva en la respuesta y, por tanto, en su reproducción y en el material que recibe el siguiente jugador, pero la evaluación rítmica sigue basándose en la ubicación de los ataques y no en la duración: notar duraciones no forma parte del objetivo del ejercicio, y su edición existe para que la melodía resultante sea plausible al escucharse.
 
-La rejilla de entrada depende de la dificultad: un pulso en dificultad baja, medio pulso en dificultad media y un sexto de pulso en dificultad alta. El jugador puede reproducir la melodía, detener la reproducción y borrar la respuesta antes de enviarla. Al enviar, la respuesta se registra en el servidor, que la evalúa al completarse la ronda; el jugador pasa entonces a la pantalla de espera, donde observa quién ha enviado su respuesta (Figura 14). Los resultados se muestran al final de la partida.
+La rejilla de entrada depende de la dificultad: un pulso en dificultad baja, medio pulso en dificultad media y un sexto de pulso en dificultad alta. El jugador puede reproducir la melodía, detener la reproducción y borrar la respuesta antes de enviarla. Al enviar, la respuesta se registra en el servidor, que la evalúa al completarse la ronda; el jugador pasa entonces a la pantalla de espera, donde observa quién ha enviado su respuesta (Figura 18). Los resultados se muestran al final de la partida.
 
 === 4.9.5. Pantalla de repentización
 
@@ -1322,9 +1442,9 @@ Estos reportes no alteran la puntuación: su función es acumular evidencia sobr
 
 === 4.9.7. Vistas de historial, docentes y de espectación
 
-El inicio del estudiante organiza sus tres secciones en pestañas, cuyo estado se refleja en la URL: Inicio, con el lobby de juego para crear o unirse a salas; Progreso; y Partidas, con el historial de partidas —fecha, código, rondas, posición y las puntuaciones de alturas, ritmo y global de cada partida, ordenable por cualquier columna y con acceso a la galería correspondiente—; las invitaciones pendientes a salones se muestran por encima de las pestañas. La pestaña de progreso muestra la evolución de las tres métricas en un gráfico que ocupa todo el ancho del contenedor, donde cada partida se sitúa en el eje temporal en proporción a su fecha real, con la primera y la última en los extremos: al señalar un punto se resalta la partida asociada en el tiempo y un tooltip resume su información esencial —fecha, código, rondas, posición y las tres puntuaciones—, y el clic conduce a la galería de dicha partida. Debajo, insights derivados del historial señalan la tendencia de cada métrica entre la primera y la última partida y la dimensión más débil del promedio (Figura 16).
+El inicio del estudiante organiza sus tres secciones en pestañas, cuyo estado se refleja en la URL: Inicio, con el lobby de juego para crear o unirse a salas; Progreso; y Partidas, con el historial de partidas —fecha, código, rondas, posición y las puntuaciones de alturas, ritmo y global de cada partida, ordenable por cualquier columna y con acceso a la galería correspondiente—; las invitaciones pendientes a salones se muestran por encima de las pestañas. La pestaña de progreso muestra la evolución de las tres métricas en un gráfico que ocupa todo el ancho del contenedor, donde cada partida se sitúa en el eje temporal en proporción a su fecha real, con la primera y la última en los extremos: al señalar un punto se resalta la partida asociada en el tiempo y un tooltip resume su información esencial —fecha, código, rondas, posición y las tres puntuaciones—, y el clic conduce a la galería de dicha partida. Debajo, insights derivados del historial señalan la tendencia de cada métrica entre la primera y la última partida y la dimensión más débil del promedio (Figura 20).
 
-El inicio del docente lista las partidas en desarrollo de sus salones, con acceso a la espectación, y sus salones de clase. La vista de salón organiza cuatro secciones en pestañas, cuyo estado se refleja en la URL: partidas en desarrollo, partidas pasadas —filtrables por estudiante y ordenables por alturas, ritmo o global, con el puntaje del estudiante filtrado o el promedio del salón—, estudiantes —ordenable por partidas jugadas y por cada métrica, con su serie temporal de progreso— e invitaciones pendientes, con invitación por correo (Figuras 17 y 18). La espectación, accesible solo para docentes y administradores en vivo o sobre partidas terminadas, ofrece cuatro sub-vistas: una vista general del intercambio de melodías entre jugadores como diagrama de nodos por rondas, el detalle por melodía con el viaje completo de cada cadena, el detalle por jugador con lo que recibió y produjo en cada ronda, sus sub-puntuaciones y su informe de errores, y el panel de reportes de imprecisión, con la tabla de reportes de la partida —ronda, jugador del envío reportado, autor del reporte, tipo, explicación y fecha— y exportación a CSV para su análisis (Figura 19).
+El inicio del docente lista las partidas en desarrollo de sus salones, con acceso a la espectación, y sus salones de clase. La vista de salón organiza cuatro secciones en pestañas, cuyo estado se refleja en la URL: partidas en desarrollo, partidas pasadas —filtrables por estudiante y ordenables por alturas, ritmo o global, con el puntaje del estudiante filtrado o el promedio del salón—, estudiantes —ordenable por partidas jugadas y por cada métrica, con su serie temporal de progreso— e invitaciones pendientes, con invitación por correo (Figuras 21 y 22). La espectación, accesible solo para docentes y administradores en vivo o sobre partidas terminadas, ofrece cuatro sub-vistas: una vista general del intercambio de melodías entre jugadores como diagrama de nodos por rondas, el detalle por melodía con el viaje completo de cada cadena, el detalle por jugador con lo que recibió y produjo en cada ronda, sus sub-puntuaciones y su informe de errores, y el panel de reportes de imprecisión, con la tabla de reportes de la partida —ronda, jugador del envío reportado, autor del reporte, tipo, explicación y fecha— y exportación a CSV para su análisis (Figura 23).
 
 El diseño de estas vistas se apoya en los antecedentes revisados. En Troubadour, los docentes solicitaron explícitamente supervisar el progreso de los estudiantes y observar los tipos de error que cometían al resolver los ejercicios, y la plataforma implementó un panel de administración con vistas detalladas de la interacción de cada estudiante (Pesek et al., 2020a); el propio estudio observa que las plataformas comerciales existentes implementaban pocos módulos para crear grupos de estudiantes y monitorear su progreso. Los antecedentes recientes coinciden: el trabajo de Fernández (2025) recomienda incorporar métricas de seguimiento del progreso estudiantil —con amplio respaldo de sus encuestados a medir tiempo de práctica y ejercicios acertados— y Lingjie (2025) concluye que deben elaborarse planes de aprendizaje individualizados a partir de las necesidades específicas de cada estudiante, lo que exige al docente consultar el desempeño por dimensión. La comparación entre estudiantes se mantiene reservada al docente: Troubadour halló que a los estudiantes les gustaba ver que su rendimiento era mejor que el de otros, pero desaprobaban que sus puntuaciones fueran públicas (Pesek et al., 2020a).
 
@@ -1360,7 +1480,7 @@ El bloque de pistas de la galería es feedback formativo, no summative: señala 
 A continuación se documentan las vistas implementadas con capturas del prototipo en ejecución.
 
 #block(breakable: false)[
-#leyenda([Figura], 12, [Acceso: (a) inicio de sesión y (b) creación de cuenta])
+#leyenda([Figura], 16, [Acceso: (a) inicio de sesión y (b) creación de cuenta])
 #align(center)[
 #grid(
   columns: (1fr, 1fr),
@@ -1372,7 +1492,7 @@ A continuación se documentan las vistas implementadas con capturas del prototip
 ]
 
 #block(breakable: false)[
-#leyenda([Figura], 13, [Lobby de juego y sala de espera con la configuración de la partida])
+#leyenda([Figura], 17, [Lobby de juego y sala de espera con la configuración de la partida])
 #align(center)[
 #grid(
   columns: (1fr, 1fr),
@@ -1384,7 +1504,7 @@ A continuación se documentan las vistas implementadas con capturas del prototip
 ]
 
 #block(breakable: false)[
-#leyenda([Figura], 14, [Rondas de una partida: (a) dictado, (b) espera entre rondas y (c) repentinización])
+#leyenda([Figura], 18, [Rondas de una partida: (a) dictado, (b) espera entre rondas y (c) repentinización])
 #align(center)[
 #image("capturas/04-dictado.png", width: 78%)
 #image("capturas/05-espera-entre-rondas.png", width: 78%)
@@ -1393,7 +1513,7 @@ A continuación se documentan las vistas implementadas con capturas del prototip
 ]
 
 #block(breakable: false)[
-#leyenda([Figura], 15, [Galería final: (a) recorrido de una melodía y (b) resultados con desglose de errores y pistas de mejora])
+#leyenda([Figura], 19, [Galería final: (a) recorrido de una melodía y (b) resultados con desglose de errores y pistas de mejora])
 #align(center)[
 #grid(
   columns: (1fr, 1fr),
@@ -1405,14 +1525,14 @@ A continuación se documentan las vistas implementadas con capturas del prototip
 ]
 
 #block(breakable: false)[
-#leyenda([Figura], 16, [Inicio del estudiante: historial de partidas, progreso temporal e insights])
+#leyenda([Figura], 20, [Inicio del estudiante: historial de partidas, progreso temporal e insights])
 #align(center)[
 #image("capturas/09-inicio-estudiante.png", width: 90%)
 ]
 ]
 
 #block(breakable: false)[
-#leyenda([Figura], 17, [Vista docente: (a) inicio con partidas en desarrollo y salones, (b) partidas del salón en vivo, (c) partidas pasadas y (d) filtro por estudiante])
+#leyenda([Figura], 21, [Vista docente: (a) inicio con partidas en desarrollo y salones, (b) partidas del salón en vivo, (c) partidas pasadas y (d) filtro por estudiante])
 #align(center)[
 #grid(
   columns: (1fr, 1fr),
@@ -1426,7 +1546,7 @@ A continuación se documentan las vistas implementadas con capturas del prototip
 ]
 
 #block(breakable: false)[
-#leyenda([Figura], 18, [Vista de salón: (a) estudiantes con métricas y progreso temporal y (b) invitaciones pendientes])
+#leyenda([Figura], 22, [Vista de salón: (a) estudiantes con métricas y progreso temporal y (b) invitaciones pendientes])
 #align(center)[
 #grid(
   columns: (1fr, 1fr),
@@ -1438,7 +1558,7 @@ A continuación se documentan las vistas implementadas con capturas del prototip
 ]
 
 #block(breakable: false)[
-#leyenda([Figura], 19, [Espectación: (a) vista general del intercambio, (b) detalle por melodía, (c) detalle por jugador con informe de errores y (d) espectación en vivo])
+#leyenda([Figura], 23, [Espectación: (a) vista general del intercambio, (b) detalle por melodía, (c) detalle por jugador con informe de errores y (d) espectación en vivo])
 #align(center)[
 #grid(
   columns: (1fr, 1fr),
@@ -1467,7 +1587,7 @@ Las pruebas se organizaron en cinco niveles: unitarias, de humo, de barrido de p
     ([Humo], [Flujo multijugador contra la API (roles, salas, rondas, invitaciones, espectación, recuperación y abandono)], [Scripts de humo con 35 y 25 comprobaciones.]),
     ([Barrido], [25 casos sintéticos con ruido y vibrato], [`tune:transcription`; ajuste de parámetros.]),
     ([Compilación], [Build de producción de Next.js], [`next build`; sin errores.]),
-    ([Navegador], [Flujo multijugador completo, galería, historial y vistas docentes], [Recorrido manual en Chrome con capturas de la Figura 12 a la Figura 19.]),
+    ([Navegador], [Flujo multijugador completo, galería, historial y vistas docentes], [Recorrido manual en Chrome con capturas de la Figura 16 a la Figura 23.]),
   ),
 )]
 
@@ -1517,7 +1637,7 @@ La compilación de producción se ejecutó sin errores. En el navegador se verif
 
 === 4.10.5. Validación con voz cantada
 
-La validación con voz cantada real siguió el protocolo de la sección 3.5: una sesión de juego con dos cuentas de jugador y una sesión docente de observación, en la que el investigador interpretó vocalmente las melodías de los ejercicios de repentización frente al micrófono, con las grabaciones registradas por la propia aplicación. Se cubrieron los tres niveles de dificultad del generador, con dos tomas por nivel, y las respuestas de las rondas de dictado se generaron de forma automática como variaciones controladas de la melodía recibida. Para cada toma se comparó la transcripción automática con la melodía de referencia mediante el evaluador del sistema. Los resultados se reportan en la sección 5.1.3. Esta validación es técnica y no sustituye la evaluación pedagógica del videojuego, que queda fuera del alcance de esta investigación (secciones 5.2.5 y 6.2). El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores: la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro.
+La validación con voz cantada real siguió el protocolo de la sección 3.5: una sesión de juego con dos cuentas de jugador y una sesión docente de observación, en la que el investigador interpretó vocalmente las melodías de los ejercicios de repentización frente al micrófono, con las grabaciones registradas por la propia aplicación. Tras una ejecución piloto con los tres niveles de dificultad, se repitieron partidas de dificultad baja con la mínima cantidad de rondas hasta acumular doce interpretaciones, y las respuestas de las rondas de dictado se generaron de forma automática como variaciones controladas de la melodía recibida. Para cada toma se comparó la transcripción automática con la melodía de referencia mediante el evaluador del sistema. Los resultados se reportan en la sección 5.1.3. Esta validación es técnica y no sustituye la evaluación pedagógica del videojuego, que queda fuera del alcance de esta investigación (secciones 5.2.5 y 6.2). El alcance de la transcripción se limita a las interpretaciones vocales de los jugadores: la validación del transcriptor con grabaciones de instrumentos musicales queda como trabajo futuro.
 
 === 4.10.6. Pruebas de la versión multijugador
 
@@ -1527,7 +1647,7 @@ El recorrido en navegador verificó la creación y unión a salas desde dos sesi
 
 === 4.10.7. Limitaciones y amenazas a la validez
 
-La validación de la transcripción combinó audio sintético con grabaciones de voz cantada real, pero las grabaciones corresponden a una sola voz —la del investigador— en un entorno de escritorio: no cubren la variabilidad de tesituras, micrófonos, navegadores ni condiciones de ruido de una población de usuarios. La evaluación de usabilidad se limitó a recorridos manuales en un navegador de escritorio; no se realizó un estudio con usuarios. La evaluación pedagógica no se deduce de las pruebas técnicas y queda fuera del alcance de esta investigación (secciones 5.2.5 y 6.2). El prototipo no se despliega como servicio público, condición previa de cualquier estudio con usuarios a distancia (sección 5.2.5). El prototipo implementa el flujo completo —multijugador, galería, historial y vistas docentes—, con reglas de recuperación y abandono definidas y verificadas (sección 4.7.5); el control de acceso a nivel de las colecciones de juego sigue abierto (sección 4.8.5) y el cronómetro por ronda queda descartado para el prototipo a favor del cierre manual del anfitrión. La política de datos de las grabaciones se delimita al prototipo de investigación (sección 4.8.4): la gobernanza de datos propia de un producto comercial queda fuera del alcance del artefacto, y las grabaciones se eliminarán tras el análisis. El piano roll simplifica la lectura respecto del pentagrama y puede reducir la validez ecológica de la repentización. El registro de la dificultad alta y la validez del puntaje compuesto global son limitaciones reconocidas del diseño actual; las reglas del feedback formativo usan umbrales propios del diseño.
+La validación de la transcripción combinó audio sintético con grabaciones de voz cantada real, pero las grabaciones corresponden a una sola voz —la del investigador— en un entorno de escritorio: no cubren la variabilidad de tesituras, micrófonos, navegadores ni condiciones de ruido de una población de usuarios. El intérprete de la prueba no es además un especialista en repentización, y las imprecisiones de interpretación no se separan de los errores del transcriptor en la puntuación de extremo a extremo (sección 5.2.5). La evaluación de usabilidad se limitó a recorridos manuales en un navegador de escritorio; no se realizó un estudio con usuarios. La evaluación pedagógica no se deduce de las pruebas técnicas y queda fuera del alcance de esta investigación (secciones 5.2.5 y 6.2). El prototipo no se despliega como servicio público, condición previa de cualquier estudio con usuarios a distancia (sección 5.2.5). El prototipo implementa el flujo completo —multijugador, galería, historial y vistas docentes—, con reglas de recuperación y abandono definidas y verificadas (sección 4.7.5); el control de acceso a nivel de las colecciones de juego sigue abierto (sección 4.8.5) y el cronómetro por ronda queda descartado para el prototipo a favor del cierre manual del anfitrión. La política de datos de las grabaciones se delimita al prototipo de investigación (sección 4.8.4): la gobernanza de datos propia de un producto comercial queda fuera del alcance del artefacto, y las grabaciones se eliminarán tras el análisis. El piano roll simplifica la lectura respecto del pentagrama y puede reducir la validez ecológica de la repentización. El registro de la dificultad alta y la validez del puntaje compuesto global son limitaciones reconocidas del diseño actual; las reglas del feedback formativo usan umbrales propios del diseño.
 
 == 4.11. Síntesis del capítulo
 
@@ -1606,7 +1726,7 @@ El primer objetivo específico propuso diseñar un algoritmo generador de estruc
 
 La reproducibilidad se verificó con la misma tupla de parámetros: dos ejecuciones producen la misma melodía. La sensibilidad a la semilla se verificó con semillas distintas, que producen secuencias distintas. La combinación de ambas propiedades es la base de la auditabilidad del generador: una melodía puede reconstruirse a partir de su semilla, su dificultad, su tempo y su compás.
 
-*Perfil de intervalos y ambitus.* La Tabla 21 y la Figura 20 muestran la distribución de intervalos. Predominan los intervalos de 1 a 2 semitonos, es decir, el movimiento por grado conjunto que impone el generador. Los intervalos de 0 semitonos, es decir, las notas repetidas, se reducen de forma notable a medida que crece la dificultad —19.6 % en baja, 9.5 % en media y 0 % en alta— como consecuencia de la penalización de repetición. Los saltos de 3 a 7 semitonos aparecen solo en media (21.6 %) y alta (26.3 %); en baja no hay saltos, como exige el límite de intervalo máximo de 2 semitonos.
+*Perfil de intervalos y ambitus.* La Tabla 21 y la Figura 24 muestran la distribución de intervalos. Predominan los intervalos de 1 a 2 semitonos, es decir, el movimiento por grado conjunto que impone el generador. Los intervalos de 0 semitonos, es decir, las notas repetidas, se reducen de forma notable a medida que crece la dificultad —19.6 % en baja, 9.5 % en media y 0 % en alta— como consecuencia de la penalización de repetición. Los saltos de 3 a 7 semitonos aparecen solo en media (21.6 %) y alta (26.3 %); en baja no hay saltos, como exige el límite de intervalo máximo de 2 semitonos.
 
 #block(breakable: false)[
 #leyenda([Tabla], 21, [Distribución de intervalos por nivel de dificultad])
@@ -1626,7 +1746,7 @@ La reproducibilidad se verificó con la misma tupla de parámetros: dos ejecucio
 )]
 
 #block(breakable: false)[
-#leyenda([Figura], 20, [Distribución de intervalos por nivel de dificultad])
+#leyenda([Figura], 24, [Distribución de intervalos por nivel de dificultad])
 #align(center)[
 #set text(size: 9pt)
 #canvas({
@@ -1681,7 +1801,7 @@ El ambitus medio fue de 4.0, 8.72 y 13.23 semitonos, por debajo del máximo perm
 
 Las tonalidades y los modos se distribuyeron de forma equilibrada: las siete tonalidades aparecieron entre 20 y 40 veces por nivel, y la proporción entre mayor y menor se mantuvo cerca de 50/50. Esto indica que la selección de tonalidad no está sesgada por el generador.
 
-*Variedad melódica y rítmica.* La Tabla 23 y la Figura 21 muestran la variedad melódica. El número medio de alturas distintas por melodía fue de 3.5 en baja (de 8 notas), 5.9 en media (de 15) y 8.9 en alta (de 24). La repetición de notas disminuye con la dificultad: el 87 % de las melodías de baja, el 82.5 % de las de media y ninguna de las de alta contienen al menos un par de notas repetidas; la longitud máxima de una racha de notas iguales fue 2 en baja y media y 1 en alta. Los cambios de dirección del contorno fueron 2.1, 6.5 y 13.1 en promedio, frente a 1.8, 4.4 y 7.4 en la versión anterior del generador, lo que indica un contorno más variado. La variedad rítmica, medida como número de duraciones distintas por melodía, fue de 1.9, 2.9 y 4.9. Las secuencias únicas fueron 97 %, 100 % y 100 %.
+*Variedad melódica y rítmica.* La Tabla 23 y la Figura 25 muestran la variedad melódica. El número medio de alturas distintas por melodía fue de 3.5 en baja (de 8 notas), 5.9 en media (de 15) y 8.9 en alta (de 24). La repetición de notas disminuye con la dificultad: el 87 % de las melodías de baja, el 82.5 % de las de media y ninguna de las de alta contienen al menos un par de notas repetidas; la longitud máxima de una racha de notas iguales fue 2 en baja y media y 1 en alta. Los cambios de dirección del contorno fueron 2.1, 6.5 y 13.1 en promedio, frente a 1.8, 4.4 y 7.4 en la versión anterior del generador, lo que indica un contorno más variado. La variedad rítmica, medida como número de duraciones distintas por melodía, fue de 1.9, 2.9 y 4.9. Las secuencias únicas fueron 97 %, 100 % y 100 %.
 
 #block(breakable: false)[
 #leyenda([Tabla], 23, [Variedad melódica y rítmica por nivel de dificultad])
@@ -1705,10 +1825,10 @@ Las tonalidades y los modos se distribuyeron de forma equilibrada: las siete ton
   ),
 )]
 
-La Figura 21 presenta una melodía de muestra por nivel, con la modulación marcada por la línea vertical. En las tres se observa un contorno dominado por el grado conjunto, con saltos ocasionales y cambios de dirección que crecen con la dificultad; el detalle de las notas depende de la semilla.
+La Figura 25 presenta una melodía de muestra por nivel, con la modulación marcada por la línea vertical. En las tres se observa un contorno dominado por el grado conjunto, con saltos ocasionales y cambios de dirección que crecen con la dificultad; el detalle de las notas depende de la semilla.
 
 #block(breakable: false)[
-#leyenda([Figura], 21, [Melodías generadas por nivel de dificultad])
+#leyenda([Figura], 25, [Melodías generadas por nivel de dificultad])
 #align(center)[
 #set text(size: 9pt)
 #text(weight: "bold")[Baja — Mi bemol mayor — 8 notas (MIDI 58–65)]
@@ -1850,7 +1970,7 @@ El cuarto objetivo específico propuso desarrollar un videojuego en línea que i
 
 *Intercambio de material y trazabilidad.* El objeto transferido es la producción simbólica final de la ronda anterior: en una ronda de dictado, el jugador escucha como MIDI la transcripción que otro jugador realizó; en una ronda de repentización, visualiza la transcripción que otro jugador produjo al cantar. Cada envío persiste el material recibido —autocontenido, con su semilla y la versión del generador—, su autor, el envío del que deriva y la evaluación embebida, de modo que la cadena completa de cada melodía se reconstruye sin datos derivados adicionales; la reconstrucción se verificó en la prueba de humo, que comprobó el encadenamiento de cada cadena.
 
-*Galería y retroalimentación.* La galería final presenta una diapositiva por melodía inicial con el viaje completo de sus versiones —la original del sistema y la producción de cada ronda, con su autor— y una diapositiva de resultados con la clasificación, las participaciones propias y el informe de errores. La galería se verificó con una partida de dos rondas con grabaciones de voz: cada mensaje de cadena lleva su autor y su evaluación, las grabaciones solo aparecen en los mensajes de repentización y solo cuando la configuración de la sala las habilita (`showRecordings`), y el informe de errores acompaña a cada participación. Cada mensaje ofrece además las dos reproducciones de forma independiente —la grabación de voz y la melodía transcrita reproducida como MIDI—, lo que permite verificar la transcripción automática por comparación directa, y tanto la evaluación como la transcripción pueden marcarse como imprecisas mediante un reporte con explicación opcional, a uno por usuario y objetivo. La edición de duraciones por arrastre, la reproducción de la transcripción y el registro de reportes se verifican con 22 pruebas unitarias —15 de edición de notas y 7 de validación de reportes— además de la compilación de producción. El informe de errores, las series de progreso del historial y las pistas de mejora se verifican con 18 pruebas unitarias —5 de informe de errores y 13 de tendencias y pistas— y se observan en las capturas de las Figuras 15, 16 y 19.
+*Galería y retroalimentación.* La galería final presenta una diapositiva por melodía inicial con el viaje completo de sus versiones —la original del sistema y la producción de cada ronda, con su autor— y una diapositiva de resultados con la clasificación, las participaciones propias y el informe de errores. La galería se verificó con una partida de dos rondas con grabaciones de voz: cada mensaje de cadena lleva su autor y su evaluación, las grabaciones solo aparecen en los mensajes de repentización y solo cuando la configuración de la sala las habilita (`showRecordings`), y el informe de errores acompaña a cada participación. Cada mensaje ofrece además las dos reproducciones de forma independiente —la grabación de voz y la melodía transcrita reproducida como MIDI—, lo que permite verificar la transcripción automática por comparación directa, y tanto la evaluación como la transcripción pueden marcarse como imprecisas mediante un reporte con explicación opcional, a uno por usuario y objetivo. La edición de duraciones por arrastre, la reproducción de la transcripción y el registro de reportes se verifican con 22 pruebas unitarias —15 de edición de notas y 7 de validación de reportes— además de la compilación de producción. El informe de errores, las series de progreso del historial y las pistas de mejora se verifican con 18 pruebas unitarias —5 de informe de errores y 13 de tendencias y pistas— y se observan en las capturas de las Figuras 19, 20 y 23.
 
 *Módulo docente y recuperación.* El módulo docente implementa salones de clase, invitaciones por correo con aceptar, rechazar y re-invitar, consulta de resultados por estudiante con orden por métricas y espectación de partidas en vivo y terminadas con tres sub-vistas: intercambio de melodías entre jugadores, detalle por melodía y detalle por jugador. La autorización por rol se verificó: el estudiante no accede a la espectación ni al detalle de salones ajenos, el docente no puede jugar, la auto-promoción de rol se rechaza y el rol no es legible para los estudiantes. Las reglas de recuperación y abandono (sección 4.7.5) se verificaron con una segunda prueba de humo de 25 comprobaciones: retirada con paso de largo del material al sucesor, avance de la ronda solo con jugadores activos, ausencias excluidas del promedio y marcadas como tales, cierre manual de la ronda por el anfitrión con rechazo del cierre ajeno, cierre anticipado con menos de dos jugadores activos, transferencia del anfitrión y reingreso por código.
 
@@ -1866,7 +1986,7 @@ El cuarto objetivo específico propuso desarrollar un videojuego en línea que i
     ([Humo de la API (juego y docente)], [Roles, salas, rondas encadenadas, invitaciones, espectación y galería], [35 comprobaciones, sin fallos]),
     ([Humo de la API (recuperación)], [Retirada, ausencias, cierre de ronda, anfitrión y reingreso], [25 comprobaciones, sin fallos]),
     ([Compilación de producción], [Next.js, Payload y TypeScript], [Sin errores]),
-    ([Recorrido en navegador], [Flujo multijugador con dos sesiones, galería, historial y vistas docentes], [Verificado; Figuras 12 a la 19]),
+    ([Recorrido en navegador], [Flujo multijugador con dos sesiones, galería, historial y vistas docentes], [Verificado; Figuras 16 a la 23]),
   ),
 )]
 
@@ -1885,7 +2005,7 @@ En síntesis, los objetivos que orientaron la construcción de los componentes d
     ([Generador procedural], [600 melodías (200 por nivel)], [100 % de cumplimiento de restricciones; reproducible; tiempo medio de generación inferior a 1 ms], [`generator-eval.test.ts`]),
     ([Evaluador de similitud], [21 casos controlados], [$F_1$ separado por dimensión, emparejamiento uno a uno y tolerancias por tipo de ejercicio], [`analyzer.test.ts`]),
     ([Transcripción automática], [Banco sintético de 25 casos, 10 pruebas y voz cantada real], [Sin notas espurias con el rango acotado y el umbral de voz adoptado; unos 2 s de audio en menos de 0.2 s, sin modelo preentrenado], [`tune:transcription`; `dsp-tracker.test.ts`]),
-    ([Videojuego multijugador], [134 unitarias, humos de 35 y 25, compilación y navegador], [Intercambio encadenado verificado de extremo a extremo, con galería, retroalimentación y módulo docente], [Humos de la API; Figuras 12–19]),
+    ([Videojuego multijugador], [134 unitarias, humos de 35 y 25, compilación y navegador], [Intercambio encadenado verificado de extremo a extremo, con galería, retroalimentación y módulo docente], [Humos de la API; Figuras 16–23]),
   ),
 )]
 
@@ -1935,7 +2055,7 @@ En términos del DSRM, los resultados de este capítulo corresponden a la demost
 
 === 5.2.5. Limitaciones y mejoras
 
-La evaluación del generador es estructural y computacional: describe el comportamiento del algoritmo sobre 200 semillas por nivel, pero no agota el espacio de semillas posibles, y el cumplimiento de las restricciones no establece por sí solo que una melodía sea idiomática. El generador tampoco modela silencios, ligaduras ni una gramática rítmica explícita: la variedad rítmica se limita a las duraciones permitidas y a los ataques que resultan de su suma, y la dificultad alta incluye valores de 1.5 y 2/3, pero las síncopas no se generan como una estructura intencional. En el evaluador, la duración de las notas queda fuera de la puntuación y el puntaje global no distingue la gravedad relativa de cada dimensión. En la transcripción, la evidencia sobre voz cantada proviene de una sola voz interpretada en un entorno de escritorio. En la plataforma, la latencia del transporte de sincronización no se midió, el piano roll reduce la validez ecológica de la lectura respecto del pentagrama y la lectura de las colecciones de juego permanece abierta a nivel de API (sección 4.8.5).
+La evaluación del generador es estructural y computacional: describe el comportamiento del algoritmo sobre 200 semillas por nivel, pero no agota el espacio de semillas posibles, y el cumplimiento de las restricciones no establece por sí solo que una melodía sea idiomática. El generador tampoco modela silencios, ligaduras ni una gramática rítmica explícita: la variedad rítmica se limita a las duraciones permitidas y a los ataques que resultan de su suma, y la dificultad alta incluye valores de 1.5 y 2/3, pero las síncopas no se generan como una estructura intencional. En el evaluador, la duración de las notas queda fuera de la puntuación y el puntaje global no distingue la gravedad relativa de cada dimensión. En la transcripción, la evidencia sobre voz cantada proviene de una sola voz interpretada en un entorno de escritorio, y las interpretaciones de los dos jugadores de la prueba no provienen de intérpretes expertos en repentización: aun con la asistencia de la melodía de referencia en bucle, las tomas registraron imprecisiones de entonación y de ataque. Por ello, las puntuaciones de la validación con voz cantada miden el conjunto de interpretación y transcripción —la puntuación se calcula entre la transcripción y la melodía de referencia— y pueden subestimar la exactitud del transcriptor: con intérpretes expertos, la contribución de la interpretación sería mínima y la medida aislaría el error del algoritmo. En la plataforma, la latencia del transporte de sincronización no se midió, el piano roll reduce la validez ecológica de la lectura respecto del pentagrama y la lectura de las colecciones de juego permanece abierta a nivel de API (sección 4.8.5).
 
 La limitación más importante del estudio es la ausencia de una validación pedagógica con estudiantes. Se consideró trabajar con la Especialidad de Música de la PUCP para realizar una prueba con un salón de clases durante un periodo académico, pero las limitaciones de acceso al edificio y la demora en la comunicación por correo ralentizaron el desarrollo de la tesis, y se optó por dejar esa validación fuera del alcance del estudio. El artefacto tampoco se despliega como servicio público, condición previa de cualquier intervención con usuarios a distancia. La validación pedagógica queda así planteada como trabajo futuro, con un diseño concreto en la sección 6.2.
 

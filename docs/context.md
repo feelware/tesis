@@ -32,7 +32,7 @@ La plataforma tendrá cuentas sencillas, salas abiertas por código, sesiones mu
 
 En el proyecto se han proporcionado los siguientes documentos:
 
-- `tesis/tesis.typ`: borrador actual de la tesis, en Typst. Es la fuente primaria para el problema, formulación, objetivos, justificación, marco teórico, estado del arte y metodología actualmente redactados. Sustituye al antiguo `TESIS.txt`, eliminado tras la migración. Usa una plantilla de formato cercana a APA 7 (Times New Roman 12pt, interlineado doble, márgenes de 2.54 cm, sangría de 1.27 cm, rótulos de tabla/figura sobre el elemento, referencias con sangría francesa, Anexo A en páginas apaisadas). Se compila con `typst compile tesis/tesis.typ`; `tesis/tesis.pdf` es el PDF compilado y `tesis/fig1.png` / `tesis/fig2.png` son las figuras del documento.
+- `tesis/tesis.typ`: borrador actual de la tesis, en Typst. Es la fuente primaria para el problema, formulación, objetivos, justificación, marco teórico, estado del arte y metodología actualmente redactados. Sustituye al antiguo `TESIS.txt`, eliminado tras la migración. Usa una plantilla de formato cercana a APA 7 (Times New Roman 12pt, interlineado doble, márgenes de 2.54 cm, sangría de 1.27 cm, rótulos de tabla/figura sobre el elemento, referencias con sangría francesa, Anexo A en páginas apaisadas). Se compila con `typst compile tesis/tesis.typ`; `tesis/tesis.pdf` es el PDF compilado. Las figuras se generan con las librerías de gráficos de Typst (`fletcher` para diagramas y `cetz-plot` para gráficos cuantitativos) y las capturas de interfaz están en `tesis/capturas/`; los PNG `fig1.png` y `fig2.png` se eliminaron el 02-12-2026.
 - `Peffers_2008.md`: artículo metodológico de Peffers et al. que fundamenta el uso de Design Science Research Methodology (DSRM).
 - `Troubadour.md`: antecedente cercano sobre una plataforma gamificada de entrenamiento auditivo. Debe utilizarse como referencia técnica y pedagógica, no como plantilla que deba copiarse.
 - `Freire_vd.md`: tesis de referencia (Freire, 2025) asesorada por el mismo docente que asesora la presente tesis. Debe guiar el nivel de detalle, el tipo de exposición técnica, la organización y el tono académico. No debe copiarse su texto ni trasladarse mecánicamente su estructura a un proyecto diferente.
@@ -1498,7 +1498,7 @@ _Qué cambió en el código:_
 - **Banco sintético reescrito contra el tracker DSP** (`src/lib/transcription/transcription-eval.test.ts`, `npm run tune:transcription`): 25 casos (5 melodías × 5 perfiles de ruido). Cifras nuevas (Tabla 18): rango amplio 25–4000 Hz → 85 detectadas, 4 espurias, recall 0.60, precisión 0.95 (434 ms/caso); **filtro por amplitud: sin efecto** (idéntico, reproduce el hallazgo documentado); rango acotado 75–1500 Hz → 81 detectadas, 0 espurias, recall 0.60, precisión 1.00 (177 ms/caso). La palanca decisiva es el **umbral de voz de YIN: 0.15 → 0.25** (adoptado en `DSP_PARAMS`; 0.15 daba 20 espurias y precisión 0.79). Desglose por perfil (Tabla 25): limpio/micrófono de portátil/sala ruidosa → 81/81 notas exactas, sin notas de más; ruido muy fuerte y canto muy débil (SNR ≈ 0 dB) → 0 detecciones (fallo seguro: omisión, nunca transcripción errónea). Pruebas unitarias: 133 → **134**.
 - **`requireUser` (`src/lib/game/server.ts`):** traduce la cookie `payload-token` a `Authorization: JWT` solo para peticiones same-origin/same-site/navegación directa o no-navegador. Motivo: Payload v3 (`extractJWT`) rechaza la cookie cuando el `Origin` no está en su lista CSRF (que solo contiene `serverURL`), de modo que toda petición desde un túnel público recibía 401. Se conserva la protección CSRF frente a cross-site.
 - **`next.config.ts`:** `allowedDevOrigins` con `*.trycloudflare.com`, `*.loca.lt`, `*.ngrok-*`, `*.serveo.net` (Next dev bloqueaba el origen del túnel y la aplicación se quedaba en «Cargando…»).
-- **`scripts/mic-validation.mjs`** (`npm run mic:validation`): orquestación de la prueba con voz cantada real. Tres juegos (dificultades baja/media/alta; dos rondas: repentinización con toma real y dictado automático). Dos sesiones de jugador —la del **Jugador A por túnel público https (cloudflared; `TUNNEL_URL` para aportar el propio)**, la del Jugador B local— y una sesión docente de observación (`?spectate=`). La melodía de entrada se reproduce en bucle (WAV sintetizado con las notas recibidas; `paplay`/`aplay`/`ffplay`); el tesista pulsa ENTER cuando va a cantar y la aplicación graba la toma (audífonos recomendados); las respuestas de dictado y las respuestas de reserva del modo ensayo se generan como variaciones controladas (≈5 % omisiones, ≈7 % cambios de altura, jitters de ataque). Éxito de envío verificado contra el estado del servidor (evita la carrera con el avance de ronda). Informe JSON + resumen en `/tmp/mic-validation/resultados-voz-cantada.json`. Modos de ensayo `AUTO=1` (sin voz) y `FAKE_MIC=1` (micrófono falso de Chromium). Ensayo automático completo verificado: 3 juegos, 6 tomas (las del Jugador A a través del túnel), dictados, cierre y salida limpia (código 0).
+- **`scripts/mic-validation.mjs`** (`npm run mic:validation`): orquestación de la prueba con voz cantada real. Partidas configurables —`GAMES` (por defecto 6) y `DIFFICULTY` (por defecto `low`)— con la mínima cantidad de rondas (repentinización con toma real y dictado automático). Dos sesiones de jugador —la del **Jugador A por túnel público https (cloudflared; `TUNNEL_URL` para aportar el propio)**, la del Jugador B local— y una sesión docente de observación (`?spectate=`). La melodía de entrada se reproduce en bucle (WAV sintetizado con las notas recibidas; `paplay`/`aplay`/`ffplay`); el tesista pulsa ENTER cuando va a cantar y la aplicación graba la toma (audífonos recomendados); las respuestas de dictado y las respuestas de reserva del modo ensayo se generan como variaciones controladas (≈5 % omisiones, ≈7 % cambios de altura, jitters de ataque). Éxito de envío verificado contra el estado del servidor (evita la carrera con el avance de ronda). Informe JSON + resumen en `/tmp/mic-validation/resultados-voz-cantada.json`. Modos de ensayo `AUTO=1` (sin voz) y `FAKE_MIC=1` (micrófono falso de Chromium). Ensayo automático completo verificado: 3 juegos, 6 tomas (las del Jugador A a través del túnel), dictados, cierre y salida limpia (código 0).
 - **`docs/antecedentes/informe-disenos-validacion.md`:** extracción comparativa de los diseños de validación de los cinco antecedentes (muestras, duración, instrumentos, análisis) y propuesta de estudio futuro con procedencia citada y aportes originales marcados; base de la recomendación 6.2.
 
 _Qué cambió en la tesis (`docs/tesis/tesis.typ`, compila sin errores):_
@@ -1513,11 +1513,19 @@ _Qué cambió en la tesis (`docs/tesis/tesis.typ`, compila sin errores):_
 
 _Pendientes:_
 
-1. **Ejecutar `npm run mic:validation` con voz real** (aplicación levantada; audífonos; ENTER antes de cada toma) y entregar el JSON de resultados para redactar el resultado de voz cantada real en 5.1.3 y completar 4.10.5.
-2. Capturas: rehacer la Figura 16 (inicio del estudiante) y añadir las de duración por arrastre, transcripción audible, reportes de imprecisión y panel docente de reportes.
-3. Confirmar el nombre exacto de la institución en la limitación de 5.2.5 (escrita como «la Especialidad de Música de la PUCP»; el tesista escribió también «FARES PUCP»).
-4. Revisión del tesista de todos los cambios (capítulos I, III, IV, V, VI y anexos).
-5. Sin commits: la sesión no hizo commits salvo petición expresa.
+1. **Re-ejecutar `npm run mic:validation` con voz real y el nuevo diseño** (6 partidas de dificultad baja con dos rondas: 12 interpretaciones; configurable con `GAMES`/`DIFFICULTY`) y entregar el JSON de resultados para redactar la validación con voz cantada en 5.1.3.
+2. Capturas: rehacer la Figura 16 (inicio del estudiante) y añadir las de duración por arrastre, transcripción audible, reportes de imprecisión y panel docente de reportes (aplazadas por el tesista).
+3. Revisión del tesista de todos los cambios (capítulos I, III, IV, V, VI y anexos).
+4. Sin commits: la sesión no hizo commits salvo petición expresa.
+
+_Piloto de voz cantada y ajuste del protocolo (02-12-2026):_ primera ejecución con voz real (3 juegos piloto: baja/media/alta). Hallazgos analizados del JSON de resultados: (a) la **tolerancia de octava de la dificultad baja funciona como se diseñó** —todos los pares emparejados de las tomas fáciles son Δ = −12 st, con 6 de 8 notas de referencia emparejadas pese a cantarse una octava más abajo—; (b) el F1 bajo no proviene de la escala sino de las **notas extra** (13 transcritas para 8 de referencia: sobre-segmentación de la voz real) y del desfase de ataques; (c) las melodías de dificultad alta resultaron de difícil seguimiento incluso con la referencia en bucle. Ajuste acordado con el tesista: el protocolo pasa a **más partidas de dificultad baja con la mínima cantidad de rondas** (`GAMES=6`, `DIFFICULTY=low`), y se añade la **limitación de intérpretes no expertos** —con imprecisiones pese a la asistencia, y con la puntuación de extremo a extremo midiendo interpretación + transcripción— en 3.5, 4.10.7 y 5.2.5. Nombre de la institución confirmado: «la Especialidad de Música de la PUCP» (FARES es la Facultad de Artes Escénicas).
+
+**Figuras del capítulo III con las librerías de gráficos de Typst (02-12-2026, segunda).** El tesista pidió que el capítulo III tuviera más figuras, que la Figura 2 se rehaga con las librerías de gráficos de Typst y que el resto de gráficos del capítulo siguiera el mismo criterio. Todo el cambio está en `docs/tesis/tesis.typ` (compila sin errores, 125 páginas) y se verificó visualmente renderizando el PDF.
+
+- **Figura 2 (DSRM) reemplazada:** `tesis/fig2.png` se borró y la figura se redibujó como diagrama `fletcher` (las seis fases de Peffers et al., 2008, en dos filas, con arista discontinua de "iteración" de Evaluación a Diseño y desarrollo); se movió al inicio de la sección 3.2, junto a su referencia. Se borró también `tesis/fig1.png`, huérfana desde que la Figura 1 se redibujó como diagrama fletcher.
+- **Figuras nuevas del capítulo III (todas `fletcher`, convención de colores del documento):** Figura 3, flujo de la etapa de diseño y desarrollo (objetivos de la solución → diseño → tríada generador/evaluador/transcriptor → integración → prototipo funcional); Figura 4, flujo de las sesiones de demostración (sala por código → rondas alternadas → intercambio encadenado → evaluación en servidor → galería y módulo docente, con bucle "siguiente ronda" y caja de evidencia: pruebas de la API y recorridos en navegador); Figura 5, flujo de la evaluación técnica (instrumentos → ejecución automatizada → métricas → contraste con OE1–OE4 → análisis descriptivo → hallazgos, con arista discontinua de "iteración DSRM" hacia las mejoras al artefacto); Figura 6, flujo del protocolo de validación con voz cantada real (sesión con dos jugadores y observación docente por túnel HTTPS → nivel de dificultad → reproducción en bucle → interpretación y grabación → transcripción → evaluación vs. referencia → registro, con bucle "otra toma o nivel" y la rama de respuestas automáticas de las rondas de dictado). Cada figura se cita en el texto de su sección (3.2.3, 3.2.4, 3.2.5 con reenvío desde 3.4, y 3.5).
+- **Renumeración de figuras:** al insertarse cuatro figuras antes de la antigua Figura 3, la numeración correlativa del documento corrió: las figuras 3–21 pasan a **7–25** (mapa: vieja N → nueva N+4). Se actualizaron todas las referencias en texto de los capítulos IV y V (p. ej. "Figura 12 a la Figura 19" → "Figura 16 a la Figura 23"; las filas de verificación de 5.1.4 y 5.1.5 → "Figuras 16–23"; "Figuras 15, 16 y 19" → "Figuras 19, 20 y 23"; distribución de intervalos y melodías de muestra, antes 20 y 21, hoy 24 y 25) y la lista de figuras de 21.2. Las tablas no cambian. Rótulos verificados correlativos 1–25.
+- El pendiente de capturas de sesiones anteriores ("rehacer la Figura 16, inicio del estudiante") corresponde tras la renumeración a la **Figura 20**; sigue pendiente.
 
 ---
 
@@ -1760,9 +1768,9 @@ Requisito del tesista para fuentes futuras: si una afirmación del capítulo req
 
 ### 21.2. Figuras y herramientas
 
-Las figuras 3 a 11 se generaron con `@preview/fletcher` 0.5.5, no con `plotst`. La razón es que todas son diagramas estructurales (casos de uso, arquitectura, modelo de dominio, flujos, cadena de datos y flujo de pantallas), no gráficos estadísticos. Si en el futuro se agregan gráficos cuantitativos (distribuciones de puntuaciones, comparaciones de precisión, tiempos), corresponde usar `plotst` y mantener la misma numeración correlativa.
+Las figuras 7 a 15 (antes 3 a 11; renumeradas el 02-12-2026) se generaron con `@preview/fletcher` (creadas con 0.5.5; el import actual es 0.5.7), no con `plotst`. La razón es que todas son diagramas estructurales (casos de uso, arquitectura, modelo de dominio, flujos, cadena de datos y flujo de pantallas), no gráficos estadísticos. Si en el futuro se agregan gráficos cuantitativos (distribuciones de puntuaciones, comparaciones de precisión, tiempos), corresponde usar `cetz-plot` (ya empleado en las Figuras 24 y 25) y mantener la misma numeración correlativa. Las figuras 2 a 6 del capítulo III (DSRM, diseño y desarrollo, demostración, evaluación técnica y protocolo de voz cantada) se generaron también con `fletcher` el 02-12-2026.
 
-En la rama `prototipo` la Figura 10 se renderiza con normalidad; en `prototipo-no-placeholders` quedó dentro del bloque comentado de 4.8.1.
+En la rama `prototipo` la Figura 14 (antes Figura 10) se renderiza con normalidad; en `prototipo-no-placeholders` quedó dentro del bloque comentado de 4.8.1.
 
 Convenciones de las figuras:
 
@@ -1773,16 +1781,16 @@ Convenciones de las figuras:
 
 Figuras del capítulo:
 
-- Figura 3: casos de uso del sistema.
-- Figura 4: arquitectura de componentes.
-- Figura 5: modelo de dominio musical.
-- Figura 6: flujo del generador procedural.
-- Figura 7: evaluación por correspondencia bipartita.
-- Figura 8: pipeline de transcripción de audio a notas.
-- Figura 9: flujo de una partida individual.
-- Figura 10: cadena de datos de una partida.
-- Figura 11: flujo de pantallas del videojuego (actualizada el 26-11-2026 con las pantallas implementadas: inicio por rol, espera entre rondas, galería y salón/espectación).
-- Figuras 12–19: capturas de la interfaz (`docs/tesis/capturas/`), añadidas el 26-11-2026 en 4.9.7. Por su inserción, las figuras del capítulo V se renumeraron: distribución de intervalos pasó de Figura 12 a Figura 20 y melodías de muestra de Figura 13 a Figura 21.
+- Figura 7: casos de uso del sistema.
+- Figura 8: arquitectura de componentes.
+- Figura 9: modelo de dominio musical.
+- Figura 10: flujo del generador procedural.
+- Figura 11: evaluación por correspondencia bipartita.
+- Figura 12: pipeline de transcripción de audio a notas.
+- Figura 13: flujo de una partida individual.
+- Figura 14: cadena de datos de una partida.
+- Figura 15: flujo de pantallas del videojuego (actualizada el 26-11-2026 con las pantallas implementadas: inicio por rol, espera entre rondas, galería y salón/espectación).
+- Figuras 16–23: capturas de la interfaz (`docs/tesis/capturas/`), añadidas el 26-11-2026 en 4.9.7. Por su inserción, las figuras del capítulo V se renumeraron (distribución de intervalos y melodías de muestra); tras las figuras nuevas del capítulo III del 02-12-2026 son la Figura 24 y la Figura 25.
 
 ### 21.3. Tablas del capítulo
 

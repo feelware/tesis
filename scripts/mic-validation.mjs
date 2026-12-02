@@ -21,6 +21,9 @@
 //   ADMIN_EMAIL / ADMIN_PASSWORD  credenciales del administrador, para abrir la
 //               sesión docente (por defecto admin@example.com / admin123).
 //   MIC_VALIDATION_OUT  carpeta de salida (por defecto /tmp/mic-validation).
+//   GAMES  número de partidas (por defecto 6, todas con la mínima cantidad de
+//          rondas: una de repentinización con toma real y una de dictado).
+//   DIFFICULTY  dificultad de las partidas (low, medium o high; por defecto low).
 //   AUTO=1  modo de ensayo sin intervención vocal (para probar el flujo).
 
 import { spawn, spawnSync } from "node:child_process";
@@ -33,7 +36,10 @@ const LOCAL_URL = (process.env.LOCAL_URL ?? "http://localhost:3000").replace(/\/
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@example.com";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin123";
 const PASSWORD = "voz-real-2026";
-const DIFFICULTIES = ["low", "medium", "high"];
+// El protocolo se concentra en dificultad baja (melodías cantables) y repite
+// partidas de dos rondas para acumular interpretaciones: ver tesis §3.5.
+const GAMES = Number.parseInt(process.env.GAMES ?? "6", 10);
+const DIFFICULTY = process.env.DIFFICULTY ?? "low";
 const DIFFICULTY_LABEL = { low: "baja", medium: "media", high: "alta" };
 const PLAYERS = [
   { key: "a", email: "voz-a@tesis.local", name: "Jugador A" },
@@ -561,8 +567,9 @@ const main = async () => {
   let takeSeed = 9100;
 
   try {
-    for (const difficulty of DIFFICULTIES) {
-      log(`━━━ Juego ${DIFFICULTIES.indexOf(difficulty) + 1}/${DIFFICULTIES.length} · dificultad ${DIFFICULTY_LABEL[difficulty]} ━━━`);
+    for (let game = 1; game <= GAMES; game += 1) {
+      const difficulty = DIFFICULTY;
+      log(`━━━ Juego ${game}/${GAMES} · dificultad ${DIFFICULTY_LABEL[difficulty]} ━━━`);
 
       await playerA.page.goto(`${remoteUrl}/`, { waitUntil: "domcontentloaded" });
       await ensureLoggedIn(playerA, PLAYERS[0].email, PASSWORD);
@@ -685,6 +692,7 @@ const main = async () => {
         for (const row of gallery.json.myRounds ?? []) {
           if (row.activity !== "sight_singing") continue;
           results.push({
+            game,
             difficulty,
             player: session.player.name,
             roundNumber: row.roundNumber,
@@ -707,11 +715,11 @@ const main = async () => {
     writeFileSync(reportPath, JSON.stringify(report, null, 2));
 
     console.log("\n=== Resumen de tomas ===");
-    console.log("dificultad | jugador | ref | transcritas | F1 alturas | F1 ritmo | global");
+    console.log("juego | dificultad | jugador | ref | transcritas | F1 alturas | F1 ritmo | global");
     for (const take of results) {
       const e = take.evaluation ?? { pitch: { f1: 0 }, rhythm: { f1: 0 }, overall: 0 };
       console.log(
-        `${take.difficulty} | ${take.player} | ${take.referenceNotes.length} | ` +
+        `${take.game} | ${take.difficulty} | ${take.player} | ${take.referenceNotes.length} | ` +
           `${take.transcribedNotes.length} | ${e.pitch.f1.toFixed(3)} | ` +
           `${e.rhythm.f1.toFixed(3)} | ${e.overall.toFixed(3)}`,
       );
