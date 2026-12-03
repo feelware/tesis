@@ -863,7 +863,7 @@ El repositorio se organiza por responsabilidad, no por tipo de archivo. La Tabla
 
 === 4.2.4. Comunicación y despliegue
 
-En el prototipo, la aplicación Next.js sirve la interfaz y las rutas de API; Payload expone la API de las colecciones y el panel administrativo; PostgreSQL almacena los datos estructurados. El audio no sale del navegador: se captura con `MediaRecorder`, se decodifica con Web Audio y se procesa en un Web Worker con el tracker DSP, sin servir ningún modelo.
+En el prototipo, la aplicación Next.js sirve la interfaz y las rutas de API; Payload expone la API de las colecciones y el panel administrativo; PostgreSQL almacena los datos estructurados. El audio se captura con `MediaRecorder`, se decodifica con Web Audio y se transcribe en un Web Worker con el tracker DSP, sin servir ningún modelo, de modo que la inferencia no depende del servidor ni de servicios de terceros; la grabación se sube después a la colección `Media` para reproducirse en la galería y en la espectación (sección 4.8.4).
 
 La sincronización multijugador del prototipo se resuelve por sondeo (polling) de aproximadamente 1,2 s contra la base de datos a través de la API de Payload, sin proveedor externo. El backend es la autoridad del estado de la partida (sección 4.7.3); el sondeo solo distribuye cambios a los clientes, de modo que una recarga de página recupera el estado completo y un cliente desconectado no afecta a la partida. Esta es la alternativa más simple de integrar para la escala del prototipo y no exige cuentas ni claves de terceros. La versión completa puede sustituir el transporte por un servicio de publicación y suscripción con canales por sala y presencia, o por un servidor WebSocket propio, sin alterar las reglas de juego, que residen en el dominio y en los endpoints; el canal transportaría únicamente identificadores, estados y avisos de sincronización, mientras que las melodías, las respuestas y el audio se transfieren por la API o por almacenamiento de archivos.
 
@@ -1252,7 +1252,7 @@ Los parámetros de inferencia se centralizaron en un único módulo para que el 
 
 === 4.6.4. Integración en el navegador
 
-El tracker DSP se ejecuta en un Web Worker para no bloquear la interfaz, aunque su coste computacional es muy inferior al de un modelo de aprendizaje automático: no carga modelo preentrenado alguno y procesa unos 2 s de audio en menos de 0,2 s. El audio del jugador no sale del navegador: se procesa localmente, sin conexión a servicios externos ni envío a un tercero, lo que protege la privacidad y evita sobrecargar el servidor. El cliente mantiene un watchdog de 30 s como salvaguarda: si la transcripción dejara de avanzar, la solicitud se cancela y se informa al jugador.
+El tracker DSP se ejecuta en un Web Worker para no bloquear la interfaz, aunque su coste computacional es muy inferior al de un modelo de aprendizaje automático: no carga modelo preentrenado alguno y procesa unos 2 s de audio en menos de 0,2 s. El audio del jugador se procesa localmente, sin conexión a servicios externos ni envío a terceros, lo que protege la privacidad y evita sobrecargar el servidor; la grabación se conserva además como archivo de la colección `Media` para su reproducción posterior (sección 4.8.4). El cliente mantiene un watchdog de 30 s como salvaguarda: si la transcripción dejara de avanzar, la solicitud se cancela y se informa al jugador.
 
 === 4.6.5. Manejo de errores
 
@@ -2018,7 +2018,7 @@ Las pruebas unitarias verifican que el tracker transcribe secuencias de notas di
 
 *Coste computacional*
 
-El tracker procesa unos 2 s de audio en menos de 0.2 s en el navegador, sin cargar modelo preentrenado alguno, y el audio del jugador no sale del navegador. La integración se verificó en una partida completa: la transcripción puede ejecutarse dos veces en una misma partida sin bloquear la interfaz (sección 4.10.4), y el cliente mantiene un watchdog que cancela la solicitud si el proceso se estanca.
+El tracker procesa unos 2 s de audio en menos de 0.2 s en el navegador, sin cargar modelo preentrenado alguno y sin enviar el audio del jugador a servicios de terceros. La integración se verificó en una partida completa: la transcripción puede ejecutarse dos veces en una misma partida sin bloquear la interfaz (sección 4.10.4), y el cliente mantiene un watchdog que cancela la solicitud si el proceso se estanca.
 
 *Voz cantada real*
 
