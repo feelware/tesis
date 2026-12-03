@@ -1372,7 +1372,7 @@ El prototipo implementa siete colecciones: `Users`, `GameRooms`, `Submissions`, 
 #block(breakable: false)[
 #leyenda([Tabla], 15, [Colecciones implementadas en Payload])
 #apatable(
-  columns: (3.6cm, 6.4cm, 5.9cm),
+  columns: (4.6cm, 6.0cm, 5.3cm),
   header: ([*Colección*], [*Campos*], [*Propósito*]),
   rows: (
     ([`Users`], [`email`, `name`, `role`], [Autenticación, perfil mínimo y rol (`student`, `professor`, `admin`).]),
